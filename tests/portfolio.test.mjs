@@ -15,8 +15,9 @@ test("five navigation targets and all case pages", () => {
 	assert.equal(html.match(/class="all-cases"[^>]*href="([^"]+)"/)?.[1], firstCase);
 	assert(!html.includes('href="/casos/"'));
 	const slides = [...html.matchAll(/<a [^>]*data-project="[^"]+"[^>]*href="\/caso\/([^/]+)\/"/g)];
-	assert.deepEqual(slides.filter(([tag]) => tag.includes("data-active")).map(([, slug]) => slug), ["app-promociones-banorte"]);
 	const projects = slides.map(([, slug]) => slug);
+	assert.deepEqual(slides.filter(([tag]) => tag.includes("data-active")).map(([, slug]) => slug), projects.slice(0, 3));
+	assert(slides.slice(3).every(([tag]) => tag.includes("inert")));
 	assert.deepEqual(projects.slice(0, 3), ["app-promociones-banorte", "buholegal", "ciudad-bienestar"]);
 	assert.deepEqual(projects.sort(), cases.slice().sort());
 	assert(!html.includes('id="galeria"'));

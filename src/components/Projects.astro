@@ -6,6 +6,7 @@ import { previews, firstCaseUrl } from "../data/projects";
 import "../styles/projects.css";
 
 const pad = (n: number) => String(n).padStart(2, "0");
+const visibleCount = 3;
 ---
 
 <section id="proyectos" aria-labelledby="projects-title">
@@ -13,7 +14,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 		{previews.map((item) => <span class="project-target" id={item.id} aria-hidden="true" />)}
 		<div class="project-heading">
 			<h2 id="projects-title">/ <T es="proyectos" en="projects" /></h2>
-			{previews.length > 1 && (
+			{previews.length > visibleCount && (
 				<>
 					<span class="project-count" aria-hidden="true"><span>01</span> / {pad(previews.length)}</span>
 					<ProjectArrows />
@@ -25,7 +26,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
 				<a
 					class="feature"
 					data-project={p.id}
-					data-active={i === 0 ? "" : undefined}
+					data-active={i < visibleCount ? "" : undefined}
+					inert={i >= visibleCount}
 					href={"/caso/" + p.slug + "/"}
 					aria-labelledby={"title-" + p.id}
 				>

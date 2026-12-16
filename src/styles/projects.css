@@ -12,7 +12,7 @@
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
-	width: min(100% - 2 * var(--pad), 1080px);
+	width: min(100% - 2 * var(--pad), 1200px);
 	min-height: min(calc(100svh - var(--head) - 16px), 950px);
 	margin: auto;
 	padding-block: clamp(32px, 5.5svh, 72px) var(--section-end);
@@ -47,33 +47,34 @@
 	font-weight: var(--medium);
 }
 
-/* Share a grid cell so the controls stay still as the captions change. */
+/* Inactive cards share the first cell to reserve height for the longest caption. */
 .project-slides {
 	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: clamp(20px, 2.55vw, 40px);
 	touch-action: pan-y pinch-zoom;
+	overflow: clip;
+	overflow-clip-margin: 7px;
 }
-.feature {
+.feature:first-child,
+.feature:not([data-active]) {
 	grid-area: 1 / 1;
-	min-width: 0;
-	display: grid;
-	grid-template-columns: 53% 1fr;
-	align-items: center;
-	gap: clamp(26px, 5vw, 80px);
-	scroll-margin-block-end: var(--clear);
 }
 .feature:not([data-active]) {
 	visibility: hidden;
 }
-.feature[data-active] {
-	animation: mhup 260ms ease-out;
+.feature {
+	display: block;
+	min-width: 0;
+	scroll-margin-block-end: var(--clear);
 }
 .feature-photo {
 	width: 100%;
-	aspect-ratio: 1.35;
-	max-height: clamp(235px, 100svh - 390px, 445px);
-	background: var(--rule);
 	overflow: hidden;
 	border-radius: 8px;
+	aspect-ratio: 1.21;
+	max-height: clamp(210px, 36svh, 330px);
+	background: var(--rule);
 }
 .feature-photo img {
 	display: block;
@@ -81,40 +82,38 @@
 	height: 100%;
 	object-fit: cover;
 }
-:is([data-project="banorte"], [data-project="buholegal"]) img {
+[data-project="banorte"] img,
+[data-project="buholegal"] img {
 	object-position: 50% 22%;
 }
 .category {
-	gap: 1.2em;
-	flex-wrap: wrap;
-	font: 400 clamp(12px, 1vw, 15px)/1.45 var(--mono);
+	justify-content: space-between;
+	gap: 0.6em;
+	margin-top: clamp(16px, 1.6vw, 24px);
+	font: 400 clamp(12px, 0.94vw, 14px)/1.45 var(--mono);
 	color: var(--editorial);
 }
-.period {
-	padding-left: 1.2em;
-	border-left: 1px solid var(--hairline);
-}
 .pitch h3 {
+	justify-content: space-between;
 	letter-spacing: -0.05em;
-	line-height: 1.06;
-	font-size: clamp(34px, 4vw, 60px);
+	line-height: 1.12;
+	font-size: clamp(20px, 2.19vw, 32px);
 	margin-block: 0.36em;
 	gap: 0.4em;
 	text-wrap: balance;
 }
 .pitch h3 svg {
 	flex: none;
-	width: 0.72em;
-	height: 0.72em;
+	width: 0.76em;
+	height: 0.76em;
 	color: var(--editorial);
 }
 .pitch p {
-	line-height: 1.48;
+	line-height: 1.46;
 	color: var(--secondary);
 	letter-spacing: -0.015em;
 	text-wrap: pretty;
-	font-size: clamp(16px, 1.36vw, 21px);
-	max-width: 38ch;
+	font-size: clamp(15px, 1.2vw, 18px);
 }
 .all-cases {
 	display: inline-flex;
@@ -156,47 +155,109 @@
 		min-height: auto;
 	}
 }
-@media (max-width: 740px) and (min-height: 541px), (max-width: 539px) {
+@media (min-width: 761px) and (max-height: 830px) {
 	.project-block {
-		max-width: 496px;
-		padding-top: clamp(18px, 3.8svh, 40px);
+		padding-top: 26px;
+	}
+	.feature-photo {
+		max-height: clamp(140px, 100svh - 488px, 290px);
+	}
+	.category {
+		margin-top: 14px;
+	}
+	.all-cases {
+		margin-top: 26px;
+	}
+}
+@media (max-width: 760px) and ((min-height: 541px) or (max-width: 539px)) {
+	.project-block {
+		max-width: 540px;
+		padding-top: clamp(24px, 4.5svh, 48px);
 	}
 	.project-heading {
-		gap: clamp(10px, 3vw, 20px);
-		margin-bottom: clamp(16px, 2.6svh, 28px);
+		gap: clamp(10px, 3.6vw, 20px);
+		margin-bottom: clamp(16px, 2.6svh, 30px);
 	}
 	.project-count {
 		font-size: clamp(11px, 3vw, 14px);
 	}
-	.feature {
+	.project-slides {
 		grid-template-columns: 1fr;
-		align-content: start;
-		gap: clamp(16px, 2.7svh, 26px);
+		grid-template-rows: repeat(3, 1fr);
+		--row-gap: clamp(15px, 2.4svh, 26px);
+		gap: calc(2 * var(--row-gap));
+	}
+	.feature {
+		position: relative;
+		display: grid;
+		align-items: center;
+		grid-template-columns: min(35%, 16svh) 1fr;
+		gap: clamp(14px, 4.5vw, 26px);
+	}
+	.feature + .feature::before {
+		content: "";
+		position: absolute;
+		inset: calc(-1 * var(--row-gap)) 0 auto;
+		border-top: 1px solid var(--rule);
 	}
 	.feature-photo {
-		aspect-ratio: 1.36;
-		max-height: clamp(136px, 100svh - 465px, 328px);
+		aspect-ratio: 1;
+	}
+	.pitch {
+		display: grid;
+		gap: 6px;
+		grid-template-rows: auto 1fr auto;
+	}
+	.category {
+		display: contents;
+		font-size: clamp(11px, 3vw, 14px);
+	}
+	.period {
+		grid-row: 3;
 	}
 	.pitch h3 {
-		justify-content: space-between;
-		font-size: clamp(26px, 7.4vw, 38px);
-		margin-block: 0.3em;
+		font-size: clamp(20px, 5.8vw, 29px);
+		margin: 0;
+		grid-row: 2;
 	}
-	.pitch p {
-		font-size: 16px;
-		line-height: 1.38;
-	}
-	.all-cases {
-		margin-top: clamp(18px, 3svh, 32px);
-	}
-}
-@media (max-width: 539px) and (max-height: 630px) {
 	.pitch p {
 		display: none;
 	}
+	.all-cases {
+		margin-top: clamp(24px, 4svh, 40px);
+	}
 }
-/* Keep the tour link above the floating dock on landscape phones. */
-@media (min-width: 540px) and (max-height: 540px), (min-width: 741px) and (max-height: 690px) {
+@media (max-width: 760px) and (541px <= height <= 730px), (max-width: 539px) and (max-height: 540px) {
+	.project-block {
+		padding-top: 16px;
+	}
+	.project-heading {
+		margin-bottom: 12px;
+	}
+	.project-slides {
+		--row-gap: 12px;
+	}
+	.feature {
+		grid-template-columns: 32% 1fr;
+	}
+	.feature-photo {
+		max-height: max(74px, 14svh);
+		aspect-ratio: auto;
+		height: 100%;
+	}
+	.pitch {
+		gap: 3px;
+	}
+	.pitch h3 {
+		font-size: clamp(18px, 5.5vw, 24px);
+	}
+	.all-cases {
+		margin-top: 20px;
+		min-height: 44px;
+	}
+}
+/* On short landscape screens put the tour link beside the controls. */
+@media (min-width: 540px) and (max-height: 540px), (min-width: 761px) and (max-height: 690px) {
 	.project-block {
 		display: grid;
 		grid-template-columns: 1fr auto;
@@ -210,7 +271,7 @@
 	.all-cases {
 		grid-area: 1 / 2;
 		margin: 0;
-		min-height: 44px;
+		min-height: 42px;
 		padding-inline: 16px;
 		font-size: 13px;
 	}
@@ -218,18 +279,23 @@
 		grid-column: 1 / -1;
 	}
 	.feature-photo {
-		max-height: clamp(110px, 100svh - 256px, 355px);
+		max-height: clamp(130px, 100svh - 412px, 250px);
 	}
 }
 @media (min-width: 540px) and (max-height: 540px) {
-	.feature {
-		gap: 4vw;
-		grid-template-columns: 45% 1fr;
+	.project-slides {
+		gap: 2.6vw;
+	}
+	.feature-photo {
+		max-height: none;
+		aspect-ratio: auto;
+		height: clamp(70px, 100svh - 264px, 204px);
 	}
 	.pitch h3 {
-		font-size: clamp(21px, 3.8vw, 34px);
+		font-size: clamp(15px, 2.6vw, 22px);
+		margin: 0.5em 0 0;
 	}
-	.pitch p {
+	.category, .pitch p {
 		display: none;
 	}
 }

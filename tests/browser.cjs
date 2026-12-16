@@ -167,29 +167,33 @@ const server = http.createServer((req, res) => {
 			links.map((link) => link.dataset.project),
 		);
 		const sequence = await p.locator(".feature").evaluateAll((slides) => slides.map((s) => s.dataset.project));
-		assert.deepEqual(await visibleProjects(), ["banorte"]);
+		const trio = (start) => [0, 1, 2].map((i) => sequence[(start + i) % sequence.length]);
+		assert.deepEqual(await visibleProjects(), ["banorte", "buholegal", "ciudad-bienestar"]);
 		const startY = await p.evaluate(() => scrollY);
 		await click('#proyectos [data-step="1"]');
-		assert.deepEqual(await visibleProjects(), ["buholegal"]);
+		assert.deepEqual(await visibleProjects(), ["buholegal", "ciudad-bienestar", "las-cholulas"]);
 		assert.equal(await state(".project-count"), "02 / 09");
-		await p.locator('[data-project="buholegal"]').focus();
-		for (const id of [...sequence.slice(2), sequence[0]]) {
+		await p.locator('[data-project="ciudad-bienestar"]').focus();
+		for (let start = 2; start <= sequence.length; start++) {
 			await p.keyboard.press("ArrowRight");
-			assert.deepEqual(await visibleProjects(), [id]);
-			assert.equal(await p.locator(":focus").getAttribute("data-project"), id);
-			assert.equal(new URL(p.url()).hash, "#" + id);
+			assert.deepEqual(await visibleProjects(), trio(start));
+			assert.deepEqual(await p.locator(".feature:not([inert])").evaluateAll((a) => a.map((s) => s.dataset.project)), trio(start));
+			assert.equal(await p.locator(":focus").getAttribute("data-project"), trio(start)[1]);
+			assert.equal(new URL(p.url()).hash, "#" + trio(start)[0]);
 		}
 		assert.equal(await p.evaluate(() => scrollY), startY);
 		await click('#proyectos [data-step="-1"]');
 		assert.match(p.url(), /#material-publicitario-banorte$/);
 		await p.reload();
 		assert.equal(await state(".project-count"), "09 / 09");
+		assert.deepEqual(await visibleProjects(), trio(8));
 		await click('[data-section="proyectos"]');
-		await p.waitForSelector('[data-project="banorte"]:visible');
+		await p.waitForSelector('.feature:first-child[data-project="banorte"]');
+		assert.deepEqual(await visibleProjects(), trio(0));
 		await click('.services [href="#ciudad-bienestar"]');
 		await p.waitForURL("**/#ciudad-bienestar");
-		await p.waitForSelector('[data-project="ciudad-bienestar"]:visible');
-		assert.deepEqual(await visibleProjects(), ["ciudad-bienestar"]);
+		await p.waitForSelector('.feature:first-child[data-project="ciudad-bienestar"]');
+		assert.deepEqual(await visibleProjects(), trio(2));
 		await click(".all-cases");
 		await p.waitForURL("**/caso/app-promociones-banorte/");
 		assert.match(await state("[data-pad]"), /01 \/ UX\/UI/);
@@ -388,11 +392,13 @@ const server = http.createServer((req, res) => {
 		await mobile.waitForURL("**/#proyectos");
 		await swipe(".project-slides");
 		await mobile.waitForURL("**/#buholegal");
-		assert.equal(await mobile.locator(".feature:visible").count(), 1);
-		await mobile.locator('[data-project="buholegal"]').tap();
-		await mobile.waitForURL("**/caso/buholegal/");
+		const mobileProjects = () => mobile.locator(".feature:visible").evaluateAll((cards) => cards.map((card) => card.dataset.project));
+		assert.deepEqual(await mobileProjects(), trio(1));
+		await mobile.locator('[data-project="las-cholulas"]').tap();
+		await mobile.waitForURL("**/caso/las-cholulas/");
 		await mobile.goBack();
-		await mobile.waitForSelector('[data-project="buholegal"]:visible');
+		await mobile.waitForSelector('.feature:first-child[data-project="buholegal"]');
+		assert.deepEqual(await mobileProjects(), trio(1));
 		const all = await mobile.locator(".all-cases").boundingBox();
 		assert(all.y + all.height < dock.y, "The dock covers the link to all cases");
 		await mobile.locator(".all-cases").tap();
