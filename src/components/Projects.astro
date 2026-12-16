@@ -2,44 +2,46 @@
 import T from "./Bilingual.astro";
 import Arrow from "./Arrow.astro";
 import ProjectArrows from "./ProjectArrows.astro";
-import { features, firstCaseUrl } from "../data/projects";
+import { previews, firstCaseUrl } from "../data/projects";
 import "../styles/projects.css";
 
-const photo = (slug: string) => "/assets/portfolio/" + slug + ".webp";
-const url = (slug: string) => "/caso/" + slug + "/";
+const size = 3;
 const pad = (n: number) => String(n).padStart(2, "0");
+const groups = Array.from({ length: Math.ceil(previews.length / size) }, (_, i) => {
+	const start = i * size;
+	const items = previews.slice(start, start + size);
+	return { items, range: pad(start + 1) + "–" + pad(start + items.length) };
+});
 ---
 
 <section id="proyectos" aria-labelledby="projects-title">
 	<div class="project-block highlights">
-		{features.map((item) => <span class="project-target" id={item.id} aria-hidden="true" />)}
+		{previews.map((item) => <span class="project-target" id={item.id} aria-hidden="true" />)}
 		<div class="project-heading">
 			<h2 id="projects-title">/ <T es="proyectos" en="projects" /></h2>
-			<ProjectArrows />
-		</div>
-		<div class="project-choices">
-			{features.map((p, i) => (
-				<a href={"#" + p.id} aria-current={i === 0 ? "true" : undefined}>
-					<span aria-hidden="true">{pad(i + 1)}</span>{p.label}
-				</a>
-			))}
+			{groups.length > 1 && (
+				<>
+					<span class="project-count" aria-hidden="true"><span>{groups[0].range}</span> / {pad(previews.length)}</span>
+					<ProjectArrows />
+				</>
+			)}
 		</div>
 		<div class="project-slides">
-			{features.map((p, i) => (
-				<article class="feature" data-slide={p.id} data-active={i === 0 ? "" : undefined}>
-					<div class="pitch">
-						<div class="category"><T {...p.area} /><span>{p.period}</span></div>
-						<h3>
-							<a class="case-link" href={url(p.slug)}>
-								<T {...p.first} /> <em>{p.second}.<Arrow /></em>
-							</a>
-						</h3>
-						<p><T {...p.summary} /></p>
-					</div>
-					<a class="feature-photo" href={url(p.slug)} tabindex="-1" aria-hidden="true">
-						<img loading="lazy" src={photo(p.slug)} alt="" width="890" height="825" />
-					</a>
-				</article>
+			{groups.map(({ items, range }, i) => (
+				<div class="project-group" data-range={range} data-active={i === 0 ? "" : undefined}>
+					{items.map((p) => (
+						<a class="feature" data-project={p.id} href={"/caso/" + p.slug + "/"} aria-labelledby={"title-" + p.id}>
+							<div class="feature-photo">
+								<img loading="lazy" src={p.image} alt="" width="890" height="825" />
+							</div>
+							<div class="pitch">
+								<div class="category"><T {...p.area} /><span class="period">{p.period}</span></div>
+								<h3 id={"title-" + p.id}><T {...p.title} /><Arrow /></h3>
+								{p.summary && <p><T {...p.summary} /></p>}
+							</div>
+						</a>
+					))}
+				</div>
 			))}
 		</div>
 		<a class="all-cases" href={firstCaseUrl}><T es="Ver todos" en="View all" /><Arrow /></a>

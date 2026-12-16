@@ -14,7 +14,14 @@ test("five sections and all case pages", () => {
 	assert(cases.length >= 9);
 	assert.equal(html.match(/class="all-cases"[^>]*href="([^"]+)"/)?.[1], firstCase);
 	assert(!html.includes('href="/casos/"'));
-	assert.equal(html.match(/data-slide="/g)?.length, 3);
+	const groups = html.split('class="project-group"').slice(1);
+	assert.equal(groups.length, Math.ceil(cases.length / 3));
+	const projects = groups.map((group) =>
+		[...group.matchAll(/data-project="[^"]+" href="\/caso\/([^/]+)\/"/g)].map((match) => match[1]),
+	);
+	assert.deepEqual(projects[0], ["app-promociones-banorte", "buholegal", "ciudad-bienestar"]);
+	assert(projects.every((items, i) => items.length === Math.min(3, cases.length - i * 3)));
+	assert.deepEqual(projects.flat().sort(), cases.slice().sort());
 	assert(!html.includes('id="galeria"'));
 	const legacy = readFileSync("dist/casos/index.html", "utf8");
 	assert(legacy.includes("url=" + firstCase));
