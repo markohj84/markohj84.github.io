@@ -113,6 +113,17 @@ const server = http.createServer((req, res) => {
 			scrollBy({ top: top + height / 2 - dockTop, behavior: "instant" });
 		});
 		assert.deepEqual(await plateOpacity(), [1, 1, 1], "Reduced motion shows the complete illustration");
+		const serviceColors = await p.locator(".services li").evaluateAll((rows) => rows.map((row) => {
+			const category = `[data-category="${row.dataset.category}"]`;
+			return [
+				row.querySelector("h3"),
+				row.querySelector("a"),
+				document.querySelector(`.plane${category}`),
+				document.querySelector(`.stack-group${category} h3`),
+			].map((el) => getComputedStyle(el).color);
+		}));
+		assert.equal(new Set(serviceColors.map(([title]) => title)).size, 3, "Each service has its own accent");
+		assert(serviceColors.every((colors) => new Set(colors).size === 1), "Service, plane and stack colors match");
 		const pulses = () => p.locator(".service-layers .signal").evaluateAll((nodes) =>
 			nodes.flatMap((node) => node.getAnimations().map((animation) => animation.playState)),
 		);

@@ -144,6 +144,19 @@
 	text-decoration: underline;
 	text-underline-offset: 5px;
 }
+/* Keep service rows, illustration layers and stack cards on the same palette. */
+[data-category="design"] {
+	--category-accent: var(--accent-brand);
+}
+[data-category="code"] {
+	--category-accent: var(--accent-product);
+}
+[data-category="team"] {
+	--category-accent: var(--accent-team);
+}
+[data-category="ai"] {
+	--category-accent: var(--jade);
+}
 .services {
 	margin-block-start: var(--dark-gap);
 	padding: var(--section-start) var(--pad) var(--section-end);
@@ -182,6 +195,9 @@ em {
 .services li + li {
 	border-top: 1px solid var(--edge);
 }
+.services li :is(.number, h3, a) {
+	color: var(--category-accent);
+}
 .services .number {
 	font-size: clamp(16px, 1.5vw, 26px);
 	margin-top: 0.22em;
@@ -215,30 +231,18 @@ em {
 .stack-intro {
 	grid-column: 1 / -1;
 }
-.stack-group[data-category="design"] {
-	--stack-accent: var(--accent-brand);
-}
-.stack-group[data-category="code"] {
-	--stack-accent: var(--accent-product);
-}
-.stack-group[data-category="team"] {
-	--stack-accent: var(--accent-team);
-}
-.stack-group[data-category="ai"] {
-	--stack-accent: var(--jade);
-}
 .stack-group {
 	padding: clamp(18px, 1.6vw, 34px);
-	background: color-mix(in srgb, var(--stack-accent) 4%, var(--panel));
+	background: color-mix(in srgb, var(--category-accent) 4%, var(--panel));
 	border: 1px solid var(--edge);
-	border-top: 2px solid var(--stack-accent);
+	border-top: 2px solid var(--category-accent);
 	border-radius: 8px;
 }
 .stack-group h3 {
 	display: flex;
 	align-items: center;
 	gap: 0.6em;
-	color: var(--stack-accent);
+	color: var(--category-accent);
 	font: var(--medium) clamp(13px, 1vw, 16px)/1.5 var(--mono);
 	text-transform: uppercase;
 	letter-spacing: 0.035em;
@@ -257,7 +261,7 @@ em {
 	line-height: 1.4;
 }
 .stack-group li::marker {
-	color: var(--stack-accent);
+	color: var(--category-accent);
 	font-size: 0.85em;
 }
 @media (max-width: 1150px) {

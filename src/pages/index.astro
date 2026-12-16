@@ -10,6 +10,7 @@ import Contact from "../components/Contact.astro";
 import "../styles/home.css";
 const services = [
 	{
+		category: "design",
 		es: "Diseño UX/UI",
 		en: "UX/UI design",
 		copy: {
@@ -20,6 +21,7 @@ const services = [
 		href: "#ciudad-bienestar",
 	},
 	{
+		category: "code",
 		es: "Desarrollo frontend",
 		en: "Frontend development",
 		copy: {
@@ -30,6 +32,7 @@ const services = [
 		href: "#buholegal",
 	},
 	{
+		category: "ai",
 		es: "IA y automatización",
 		en: "AI and automation",
 		copy: {
@@ -114,7 +117,7 @@ const stack = [
 			<ol>
 				{
 					services.map((item, i) => (
-						<li>
+						<li data-category={item.category}>
 							<span class="number">0{i + 1}</span>
 							<div>
 								<>

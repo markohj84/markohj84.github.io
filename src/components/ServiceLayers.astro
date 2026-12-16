@@ -17,14 +17,7 @@ const codeLines = [
 			<stop offset=".72" stop-color="var(--bg)" />
 			<stop offset="1" stop-color="var(--panel)" />
 		</linearGradient>
-		<linearGradient id="plate-rim">
-			<stop stop-color="currentColor" stop-opacity=".23" />
-			<stop offset=".25" stop-color="currentColor" stop-opacity=".9" />
-			<stop offset=".58" stop-color="currentColor" stop-opacity=".25" />
-			<stop offset=".91" stop-color="currentColor" />
-			<stop offset="1" stop-color="currentColor" stop-opacity=".42" />
-		</linearGradient>
-		<linearGradient id="plate-shine" x1="0" y1=".2" x2="1" y2=".55">
+		<linearGradient id="plate-shine" x1="0" y1=".2" x2="1" y2=".55" color="var(--fg)">
 			<stop stop-color="currentColor" stop-opacity="0" />
 			<stop offset=".44" stop-color="currentColor" stop-opacity=".025" />
 			<stop offset=".45" stop-color="currentColor" stop-opacity=".08" />
@@ -48,12 +41,24 @@ const codeLines = [
 		<pattern id="plate-dots" width="12" height="12" patternUnits="userSpaceOnUse">
 			<circle cx="6" cy="6" r=".9" fill="currentColor" opacity=".32" />
 		</pattern>
-		<g id="plate">
-			<rect x="-4" y="5" width="360" height="216" rx="13" fill="var(--panel)" stroke="url(#plate-rim)" stroke-width="1.4" />
-			<path d="M-3 204Q-3 220 13 220H342Q356 220 356 206" stroke="url(#plate-rim)" stroke-width="3" opacity=".5" />
-			<rect width="360" height="216" rx="13" stroke="url(#plate-rim)" stroke-width="1.7" fill="url(#plate-face)" />
-			<rect x="6" y="6" width="348" height="204" rx="9" fill="url(#plate-shine)" stroke="currentColor" stroke-opacity=".13" />
-		</g>
+		{["design", "code", "ai"].map((category) => (
+			<g data-category={category}>
+				<linearGradient id={`rim-${category}`}>
+					<stop stop-color="currentColor" stop-opacity=".23" />
+					<stop offset=".25" stop-color="currentColor" stop-opacity=".9" />
+					<stop offset=".58" stop-color="currentColor" stop-opacity=".25" />
+					<stop offset=".91" stop-color="currentColor" />
+					<stop offset="1" stop-color="currentColor" stop-opacity=".42" />
+				</linearGradient>
+				<g id={`plate-${category}`} stroke={`url(#rim-${category})`}>
+					<rect x="-4" y="5" width="360" height="216" rx="13" fill="var(--panel)" stroke-width="1.4" />
+					<path d="M-3 204Q-3 220 13 220H342Q356 220 356 206" stroke-width="3" opacity=".5" />
+					<rect width="360" height="216" rx="13" stroke-width="1.7" fill="url(#plate-face)" />
+					<rect width="360" height="216" rx="13" stroke="none" fill="currentColor" opacity=".05" />
+					<rect x="6" y="6" width="348" height="204" rx="9" fill="url(#plate-shine)" stroke="currentColor" stroke-opacity=".13" />
+				</g>
+			</g>
+		))}
 		<g id="pin">
 			<circle r="3.5" fill="var(--bg)" stroke="currentColor" stroke-width="1.3" />
 			<circle r="1.25" fill="currentColor" />
@@ -83,10 +88,10 @@ const codeLines = [
 		)}
 	</g>
 
-	<g class="plane automation">
+	<g class="plane automation" data-category="ai">
 		<g class="surface">
 			<g transform="matrix(1.04 -.325 .8 .56 54 466)">
-				<use href="#plate" />
+				<use href="#plate-ai" />
 				<rect x="18" y="18" width="324" height="180" fill="url(#plate-dots)" opacity=".56" />
 				<g stroke="currentColor" stroke-width="1.8">
 					<path d={circuit} />
@@ -106,10 +111,10 @@ const codeLines = [
 		</g>
 	</g>
 
-	<g class="plane frontend">
+	<g class="plane frontend" data-category="code">
 		<g class="surface">
 			<g transform="matrix(1.04 -.325 .8 .56 54 310)">
-				<use href="#plate" />
+				<use href="#plate-code" />
 				<path d="M29 94v97M206 88v104" stroke="currentColor" opacity=".35" />
 				{codeLines.map(([x,y,w,tail]) =>
 					<g stroke-width="3.3">
@@ -126,10 +131,10 @@ const codeLines = [
 		</g>
 	</g>
 
-	<g class="plane design-plane">
+	<g class="plane design-plane" data-category="design">
 		<g class="surface">
 			<g transform="matrix(1.04 -.325 .8 .56 54 154)">
-				<use href="#plate" />
+				<use href="#plate-design" />
 				<path d="M7 37H353M77 37V210M298 37V210" stroke="currentColor" opacity=".38" />
 				{[23,35,47].map((cx,i) => <circle cx={cx} cy="22" r="3.2" fill="currentColor" opacity={1 - i * 0.28} />)}
 				<path d="M144 22h72M315 22h18" stroke="var(--soft)" stroke-width="2.6" opacity=".75" />
@@ -159,6 +164,9 @@ const codeLines = [
 		height: auto;
 		color: var(--jade);
 		stroke: none;
+	}
+	[data-category] {
+		color: var(--category-accent);
 	}
 	.signal,
 	.trace {
@@ -210,7 +218,7 @@ const codeLines = [
 		:global(.services-grid:has(li:nth-child(3):hover)) .automation .surface,
 		.plane:hover .surface {
 			transform: translateY(-7px);
-			filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--jade), transparent 80%));
+			filter: drop-shadow(0 4px 8px color-mix(in srgb, currentColor, transparent 80%));
 		}
 	}
 </style>
