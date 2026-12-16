@@ -69,6 +69,24 @@ const server = http.createServer((req, res) => {
 		const click = (sel) => p.locator(sel).first().click({ timeout: 3300 });
 		const state = async (id) => p.locator(id).first().innerText();
 		await p.setViewportSize({ width: 1440, height: 900 });
+		const linkPositions = (page) =>
+			page.locator(".dock a").evaluateAll((links) =>
+				links.map((link) => {
+					const { x, width } = link.getBoundingClientRect();
+					return [x, width];
+				}),
+			);
+		const initialPositions = await linkPositions(p);
+		assert.equal(await p.locator("#headline").evaluate((el) => getComputedStyle(el).fontWeight), "500");
+		await p.emulateMedia({ reducedMotion: "no-preference" });
+		await click('[data-section="contacto"]');
+		const selected = () => p.locator(".dock [aria-current]").getAttribute("data-section");
+		await p.waitForFunction(() => document.querySelector("#proyectos").getBoundingClientRect().top < innerHeight / 2);
+		assert.equal(await selected(), "contacto", "Intermediate sections must not flash during a jump");
+		await p.waitForFunction(() => document.querySelector("#contacto").getBoundingClientRect().top < 100);
+		await p.emulateMedia({ reducedMotion: "reduce" });
+		await go("top");
+		await p.waitForSelector('.dock [data-section="top"][aria-current]');
 		await click(".primary");
 		await p.waitForTimeout(100);
 		assert.equal(new URL(p.url()).hash, "#proyectos");
@@ -102,7 +120,8 @@ const server = http.createServer((req, res) => {
 			],
 		);
 		assert.match(await state(".career-intro p"), /asistentes de IA/);
-		assert(await p.locator(".career-art").isVisible());
+		assert.equal(await p.locator(".career-art").count(), 0);
+		assert.deepEqual(await linkPositions(p), initialPositions, "Dock links moved while scrolling");
 		await p.focus("#download");
 		await p.keyboard.press("Tab");
 		assert.equal(await p.locator(":focus").getAttribute("href"), "https://3dev.mx/");
@@ -212,8 +231,10 @@ const server = http.createServer((req, res) => {
 		await swipe("#globe");
 		assert.match(await mobile.locator("#hint").innerText(), /Volver/);
 		await mobile.locator("#reset").tap();
+		const contactPositions = await linkPositions(mobile);
 		await mobile.locator('[data-section="experiencia"]').tap();
 		await mobile.waitForTimeout(180);
+		assert.deepEqual(await linkPositions(mobile), contactPositions, "Mobile dock links moved");
 		const last = await mobile.locator(".career-list li").last().boundingBox();
 		const dock = await mobile.locator(".dock").boundingBox();
 		assert(last.y + last.height < dock.y, "The dock covers the last career entry");

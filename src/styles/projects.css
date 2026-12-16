@@ -80,7 +80,7 @@
 	padding-block: 14px 18px;
 	border-bottom: 2px solid var(--rule);
 	font-size: clamp(19px, 1.62vw, 26px);
-	font-weight: 600;
+	font-weight: var(--medium);
 	letter-spacing: -0.04em;
 	color: var(--secondary);
 	transition: border-color 180ms, color 180ms;
@@ -118,9 +118,8 @@
 .pitch h3,
 .gallery h3,
 .piece h4 {
-	font-weight: 700;
 	letter-spacing: -0.055em;
-	line-height: 1.04;
+	line-height: 1.07;
 }
 .pitch h3 {
 	font-size: clamp(38px, 4.45vw, 68px);
@@ -246,6 +245,7 @@
 }
 .piece h4 {
 	text-wrap: balance;
+	letter-spacing: -0.035em;
 	margin: 0.42em 0 0;
 	font-size: clamp(21px, 1.82vw, 29px);
 	line-height: 1.12;

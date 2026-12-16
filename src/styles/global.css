@@ -7,6 +7,7 @@
 @font-face {
 	font-family: "JetBrains Mono";
 	src: url("/fonts/mono.woff2") format("woff2");
+	font-weight: 400 500;
 	font-display: swap;
 }
 :root {
@@ -38,8 +39,12 @@
 	--secondary: var(--ink-600);
 	--hairline: var(--cream-400);
 	--bar: color-mix(in srgb, var(--bg) 96%, transparent);
-	--space: "Space Grotesk", Arial, sans-serif;
-	--mono: "JetBrains Mono", monospace;
+	--space: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+	--mono: "JetBrains Mono", ui-monospace, monospace;
+	--medium: 500;
+	--action-font: var(--medium) clamp(14px, 1vw, 16px)/1.3 var(--mono);
+	--m-fast: 200ms;
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 	--pad: clamp(32px, 4.65vw, 108px);
 	--head: clamp(65px, 7.6svh, 86px);
 	--clear: clamp(84px, 11svh, 120px);
@@ -47,7 +52,7 @@
 	--section-end: calc(var(--clear) + clamp(18px, 1.6vw, 36px));
 	--section-title: clamp(42px, 4.85vw, 92px);
 	--body-size: clamp(17px, 1.32vw, 24px);
-	--label-size: clamp(14px, 1.15vw, 20px);
+	--label-size: clamp(13px, 0.96vw, 16px);
 	--tx: var(--fg);
 	--tx2: var(--soft);
 	--tx3: var(--muted);
@@ -129,12 +134,13 @@ header {
 	padding: 0 var(--pad);
 }
 .brand {
-	font-weight: 700;
+	font-weight: var(--medium);
 	letter-spacing: -0.055em;
 	font-size: clamp(24px, 2vw, 36px);
 	white-space: nowrap;
 }
 .brand b {
+	font-weight: inherit;
 	color: var(--jade);
 	margin: 0 0.19em;
 }
@@ -161,7 +167,7 @@ nav,
 nav .contact {
 	background: var(--jade);
 	color: var(--bg);
-	font-weight: 600;
+	font-weight: var(--medium);
 }
 .theme {
 	display: grid;
@@ -179,23 +185,40 @@ nav {
 	white-space: nowrap;
 }
 nav a {
+	position: relative;
 	display: flex;
 	justify-content: center;
 	align-items: center;
 	min-height: 39px;
 	padding: 0 clamp(12px, 1.36vw, 27px);
 	border-radius: 30px;
+	transition: color var(--m-fast) var(--ease-out);
 }
-nav a:hover:not(.contact) {
+nav a:not(.contact)[aria-current] {
 	color: var(--jade);
 }
-nav a[aria-current]:before {
+@media (hover: hover) {
+	nav a:not(.contact):hover {
+		color: var(--jade);
+	}
+}
+nav a::after {
 	content: "";
-	width: 9px;
-	height: 9px;
-	background: var(--jade);
-	border-radius: 50%;
-	margin-right: 9px;
+	position: absolute;
+	bottom: 4px;
+	inset-inline: 0;
+	margin-inline: auto;
+	width: 1.25em;
+	height: 2px;
+	border-radius: 2px;
+	background: currentColor;
+	opacity: 0;
+	transform: scaleX(0.5);
+	transition: opacity var(--m-fast) ease, transform var(--m-fast) var(--ease-out);
+}
+nav a[aria-current]::after {
+	opacity: 1;
+	transform: scaleX(1);
 }
 /* Idioma: ambos textos viven en el DOM, el CSS muestra uno. */
 [data-l="en"] {
@@ -250,14 +273,15 @@ nav.dock {
 	backdrop-filter: blur(18px);
 	text-transform: uppercase;
 }
-nav .contact[aria-current]:before {
-	background: currentColor;
-	width: 7px;
-	height: 7px;
-}
 .download {
 	display: inline-flex;
 	align-items: center;
+}
+h1,
+h2,
+h3,
+h4 {
+	font-weight: var(--medium);
 }
 h1,
 h2,
@@ -351,10 +375,8 @@ button:focus-visible {
 		padding: 0 1.5vw;
 		min-height: 38px;
 	}
-	nav a[aria-current]:before {
-		width: 6px;
-		height: 6px;
-		margin-right: 5px;
+	nav a::after {
+		bottom: 6px;
 	}
 	nav .contact {
 		padding: 0 2.4vw;

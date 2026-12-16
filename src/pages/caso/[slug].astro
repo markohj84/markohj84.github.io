@@ -22,8 +22,8 @@ const strip = (s: string) => s.replace(/^Caso de estudio: |^Case study: /, "");
 const imgs = c.imgs?.length ? c.imgs : c.img ? [c.img] : [];
 
 const btn =
-	"display:inline-flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:13px 18px;color:var(--tx2);font:600 12px/1 'Space Grotesk',sans-serif;letter-spacing:.08em;cursor:pointer";
-const meta = "font:500 12px/1.35 var(--mono);letter-spacing:.13em;color:var(--tx3)";
+	"display:inline-flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:13px 18px;color:var(--tx2);font:var(--medium) 12px/1 var(--mono);letter-spacing:.08em;cursor:pointer";
+const meta = "font:var(--medium) 12px/1.35 var(--mono);letter-spacing:.13em;color:var(--tx3)";
 ---
 
 <Layout
@@ -37,7 +37,7 @@ const meta = "font:500 12px/1.35 var(--mono);letter-spacing:.13em;color:var(--tx
 				← <span data-l="es">VOLVER<span data-short> AL PORTAFOLIO</span></span><span data-l="en">BACK<span data-short> TO PORTFOLIO</span></span>
 			</a>
 			<div style="display:flex;align-items:center;gap:10px">
-				<span style="font:500 11px/1 'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--tx3)">{pad(i + 1)} / {pad(cases.length)}</span>
+				<span style="font:var(--medium) 11px/1 var(--mono);letter-spacing:.14em;color:var(--tx3)">{pad(i + 1)} / {pad(cases.length)}</span>
 				<div style="display:flex;gap:6px">
 					<a href={`/caso/${prev.slug}/`} aria-label={`Anterior / Previous · ${strip(prev.title.es)}`} title={strip(prev.title.es)} class="hv-bb" style={btn}>← <span data-short><span data-l="es">ANTERIOR</span><span data-l="en">PREV</span></span></a>
 					<a href={`/caso/${next.slug}/`} aria-label={`Siguiente / Next · ${strip(next.title.es)}`} title={strip(next.title.es)} class="hv-bb" style={btn}><span data-short><span data-l="es">SIGUIENTE</span><span data-l="en">NEXT</span></span> →</a>
@@ -46,8 +46,8 @@ const meta = "font:500 12px/1.35 var(--mono);letter-spacing:.13em;color:var(--tx
 		</div>
 
 		<div data-pad style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:30px 32px;box-shadow:var(--shadow)">
-			<div style="font:500 12px/1.35 var(--mono);letter-spacing:.14em;color:var(--blue)">{c.kicker}</div>
-			<h1 data-h1 style="font:700 38px/1.06 'Space Grotesk',sans-serif;letter-spacing:-.03em;margin:14px 0 0;max-width:840px">
+			<div style="font:var(--medium) 12px/1.35 var(--mono);letter-spacing:.14em;color:var(--blue)">{c.kicker}</div>
+			<h1 data-h1 style="font:var(--medium) 38px/1.06 var(--space);letter-spacing:-.055em;margin:14px 0 0;max-width:840px">
 				<span data-l="es">{c.title.es}</span><span data-l="en">{c.title.en}</span>
 			</h1>
 			<p style="font:400 16px/1.6 var(--space);color:var(--tx2);margin:12px 0 0;max-width:700px;text-wrap:pretty">
@@ -56,15 +56,15 @@ const meta = "font:500 12px/1.35 var(--mono);letter-spacing:.13em;color:var(--tx
 			<div data-r="3" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px;padding-top:20px;border-top:1px solid var(--line)">
 				<div>
 					<div style={meta}><span data-l="es">CLIENTE</span><span data-l="en">CLIENT</span></div>
-					<div style="font:600 15px/1.3 'Space Grotesk',sans-serif;margin-top:7px">{c.client}</div>
+					<div style="font:var(--medium) 15px/1.3 var(--space);margin-top:7px">{c.client}</div>
 				</div>
 				<div>
 					<div style={meta}><span data-l="es">MI ROL</span><span data-l="en">MY ROLE</span></div>
-					<div style="font:600 15px/1.3 'Space Grotesk',sans-serif;margin-top:7px"><span data-l="es">{c.role.es}</span><span data-l="en">{c.role.en}</span></div>
+					<div style="font:var(--medium) 15px/1.3 var(--space);margin-top:7px"><span data-l="es">{c.role.es}</span><span data-l="en">{c.role.en}</span></div>
 				</div>
 				<div>
 					<div style={meta}><span data-l="es">PERIODO</span><span data-l="en">PERIOD</span></div>
-					<div style="font:600 15px/1.3 'Space Grotesk',sans-serif;margin-top:7px">{c.year}</div>
+					<div style="font:var(--medium) 15px/1.3 var(--space);margin-top:7px">{c.year}</div>
 				</div>
 			</div>
 		</div>
@@ -74,7 +74,7 @@ const meta = "font:500 12px/1.35 var(--mono);letter-spacing:.13em;color:var(--tx
 		<div data-reveal data-r="2" style="display:grid;grid-template-columns:1.2fr 1fr;gap:28px;margin-top:32px">
 			<div data-pad style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:40px">
 				<div style={meta}>01 / <span data-l="es">CONTEXTO</span><span data-l="en">CONTEXT</span></div>
-				<h2 style="font:700 28px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.025em;margin:18px 0 0"><span data-l="es">El reto.</span><span data-l="en">The challenge.</span></h2>
+				<h2 style="font:var(--medium) 28px/1.1 var(--space);letter-spacing:-.045em;margin:18px 0 0"><span data-l="es">El reto.</span><span data-l="en">The challenge.</span></h2>
 				<p style="font:400 16px/1.65 var(--space);color:var(--tx2);margin:16px 0 0;text-wrap:pretty">
 					<span data-l="es">{c.context.es}</span><span data-l="en">{c.context.en}</span>
 				</p>
@@ -84,7 +84,7 @@ const meta = "font:500 12px/1.35 var(--mono);letter-spacing:.13em;color:var(--tx
 						{c.steps.es.map((s) => (
 							<div style="display:flex;gap:16px;border-left:2px solid var(--blue);padding-left:18px">
 								<div>
-									<div style="font:600 17px/1.35 'Space Grotesk',sans-serif">{s.t}</div>
+									<div style="font:var(--medium) 17px/1.35 var(--space)">{s.t}</div>
 									<div style="font:400 16px/1.6 var(--space);color:var(--tx2);margin-top:6px">{s.d}</div>
 								</div>
 							</div>
@@ -94,7 +94,7 @@ const meta = "font:500 12px/1.35 var(--mono);letter-spacing:.13em;color:var(--tx
 						{c.steps.en.map((s) => (
 							<div style="display:flex;gap:16px;border-left:2px solid var(--blue);padding-left:18px">
 								<div>
-									<div style="font:600 17px/1.35 'Space Grotesk',sans-serif">{s.t}</div>
+									<div style="font:var(--medium) 17px/1.35 var(--space)">{s.t}</div>
 									<div style="font:400 16px/1.6 var(--space);color:var(--tx2);margin-top:6px">{s.d}</div>
 								</div>
 							</div>
@@ -110,7 +110,7 @@ const meta = "font:500 12px/1.35 var(--mono);letter-spacing:.13em;color:var(--tx
 						<div data-l="es">
 							{c.outcomes.es.map((o) => (
 								<div>
-									<div style="font:700 34px/1 'Space Grotesk',sans-serif;color:var(--blue);letter-spacing:-.03em">{o.k}</div>
+									<div style="font:var(--medium) 34px/1 var(--space);color:var(--blue);letter-spacing:-.03em">{o.k}</div>
 									<div style="font:400 15px/1.55 var(--space);color:var(--tx2);margin-top:8px">{o.d}</div>
 								</div>
 							))}
@@ -118,7 +118,7 @@ const meta = "font:500 12px/1.35 var(--mono);letter-spacing:.13em;color:var(--tx
 						<div data-l="en">
 							{c.outcomes.en.map((o) => (
 								<div>
-									<div style="font:700 34px/1 'Space Grotesk',sans-serif;color:var(--blue);letter-spacing:-.03em">{o.k}</div>
+									<div style="font:var(--medium) 34px/1 var(--space);color:var(--blue);letter-spacing:-.03em">{o.k}</div>
 									<div style="font:400 15px/1.55 var(--space);color:var(--tx2);margin-top:8px">{o.d}</div>
 								</div>
 							))}
@@ -129,10 +129,10 @@ const meta = "font:500 12px/1.35 var(--mono);letter-spacing:.13em;color:var(--tx
 					<div style={meta}>04 / <span data-l="es">HERRAMIENTAS</span><span data-l="en">TOOLS</span></div>
 					<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:18px">
 						{c.tools.map((t) => (
-							<span style="font:500 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--tx2);border:1px solid var(--line);border-radius:8px;padding:9px 12px">{t}</span>
+							<span style="font:var(--medium) 10.5px/1 var(--mono);letter-spacing:.08em;color:var(--tx2);border:1px solid var(--line);border-radius:8px;padding:9px 12px">{t}</span>
 						))}
 					</div>
-					<a href={c.link} target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;margin-top:26px;font:600 12px/1 'Space Grotesk',sans-serif;letter-spacing:.08em;color:var(--blue);border-bottom:1px solid var(--blue);padding-bottom:4px">
+					<a href={c.link} target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;margin-top:26px;font:var(--medium) 12px/1 var(--mono);letter-spacing:.08em;color:var(--blue);border-bottom:1px solid var(--blue);padding-bottom:4px">
 						{c.linkTxt ? (
 							<><span data-l="es">{c.linkTxt.es}</span><span data-l="en">{c.linkTxt.en}</span></>
 						) : (
@@ -146,22 +146,22 @@ const meta = "font:500 12px/1.35 var(--mono);letter-spacing:.13em;color:var(--tx
 		<div data-reveal data-r="2" style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:32px">
 			<a href={`/caso/${prev.slug}/`} data-pad class="hv-b" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:34px;display:block">
 				<div style={meta}>← <span data-l="es">PROYECTO ANTERIOR</span><span data-l="en">PREVIOUS PROJECT</span></div>
-				<div style="font:600 22px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.02em;margin-top:14px"><span data-l="es">{strip(prev.title.es)}</span><span data-l="en">{strip(prev.title.en)}</span></div>
+				<div style="font:var(--medium) 22px/1.2 var(--space);letter-spacing:-.02em;margin-top:14px"><span data-l="es">{strip(prev.title.es)}</span><span data-l="en">{strip(prev.title.en)}</span></div>
 			</a>
 			<a href={`/caso/${next.slug}/`} data-pad class="hv-b" data-nextcard style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:34px;text-align:right;display:block">
 				<div style={meta}><span data-l="es">SIGUIENTE PROYECTO</span><span data-l="en">NEXT PROJECT</span> →</div>
-				<div style="font:600 22px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.02em;margin-top:14px"><span data-l="es">{strip(next.title.es)}</span><span data-l="en">{strip(next.title.en)}</span></div>
+				<div style="font:var(--medium) 22px/1.2 var(--space);letter-spacing:-.02em;margin-top:14px"><span data-l="es">{strip(next.title.es)}</span><span data-l="en">{strip(next.title.en)}</span></div>
 			</a>
 		</div>
 
 		<div data-reveal data-pad style="margin-top:32px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:40px;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between">
 			<div>
-				<div style="font:700 26px/1.15 'Space Grotesk',sans-serif;letter-spacing:-.025em"><span data-l="es">¿Trabajamos juntos?</span><span data-l="en">Shall we work together?</span></div>
+				<div style="font:var(--medium) 26px/1.15 var(--space);letter-spacing:-.025em"><span data-l="es">¿Trabajamos juntos?</span><span data-l="en">Shall we work together?</span></div>
 				<div style="font:400 15px/1.6 var(--space);color:var(--tx2);margin-top:8px"><span data-l="es">Cuéntame qué necesitas y te respondo hoy mismo.</span><span data-l="en">Tell me what you need and I'll reply today.</span></div>
 			</div>
 			<div style="display:flex;gap:12px;flex-wrap:wrap">
-				<a class="hv-btn" href="https://wa.me/522223576770" target="_blank" rel="noopener" style="background:var(--blue);color:var(--onacc);border-radius:6px;padding:16px 24px;font:600 13px/1 'Space Grotesk',sans-serif;letter-spacing:.06em">WHATSAPP →</a>
-				<a class="hv-soft" href="/#proyectos" style="background:transparent;border:1px solid var(--line);border-radius:6px;padding:16px 24px;color:var(--tx2);font:600 13px/1 'Space Grotesk',sans-serif;letter-spacing:.06em"><span data-l="es">VER MÁS PROYECTOS</span><span data-l="en">MORE PROJECTS</span></a>
+				<a class="hv-btn" href="https://wa.me/522223576770" target="_blank" rel="noopener" style="background:var(--blue);color:var(--onacc);border-radius:6px;padding:16px 24px;font:var(--medium) 13px/1 var(--mono);letter-spacing:.06em">WHATSAPP →</a>
+				<a class="hv-soft" href="/#proyectos" style="background:transparent;border:1px solid var(--line);border-radius:6px;padding:16px 24px;color:var(--tx2);font:var(--medium) 13px/1 var(--mono);letter-spacing:.06em"><span data-l="es">VER MÁS PROYECTOS</span><span data-l="en">MORE PROJECTS</span></a>
 			</div>
 		</div>
 	</div>

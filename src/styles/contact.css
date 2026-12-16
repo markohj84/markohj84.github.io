@@ -38,13 +38,12 @@
 	h2 {
 		font-size: clamp(78px, 9.15vw, 178px);
 		line-height: 1;
-		font-weight: 660;
-		letter-spacing: -0.086em;
+		letter-spacing: -0.06em;
 		margin: 0.15em 0 0.21em -0.045em;
 		width: max-content;
 	}
 	h2 b {
-		font-weight: 670;
+		font-weight: inherit;
 		color: var(--jade);
 	}
 	.lede {
@@ -52,7 +51,7 @@
 		font-weight: 400;
 		line-height: 1.39;
 		color: var(--soft);
-		letter-spacing: -0.032em;
+		letter-spacing: -0.02em;
 		max-width: 21.75em;
 		text-wrap: balance;
 	}
@@ -75,12 +74,11 @@
 	.wa {
 		background: var(--jade);
 		color: var(--bg);
-		font-size: clamp(17px, 1.45vw, 28px);
-		font-weight: 650;
-		padding: 0.78em 1.16em;
+		font: var(--action-font);
+		min-height: 48px;
+		padding: 1em 1.4em;
 		gap: 0.66em;
 		border-radius: 6px;
-		letter-spacing: -0.04em;
 		transition:
 			transform 0.2s ease-out,
 			filter 0.2s;
@@ -100,7 +98,7 @@
 		gap: 8px;
 	}
 	.address a {
-		font-weight: 500;
+		font-weight: var(--medium);
 		font-size: clamp(17px, 1.54vw, 29px);
 		letter-spacing: -0.036em;
 		border-bottom: 1px solid var(--jade);
@@ -312,7 +310,7 @@
 			flex-wrap: nowrap;
 		}
 		.wa {
-			font-size: 18px;
+			font-size: 15px;
 			justify-content: center;
 			width: 100%;
 			min-height: 53px;
@@ -363,9 +361,6 @@
 	}
 	& {
 		overflow: clip;
-	}
-	h2 {
-		letter-spacing: -0.062em;
 	}
 	@media (min-width: 681px) and (max-width: 900px) {
 		h2 {
