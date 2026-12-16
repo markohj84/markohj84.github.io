@@ -2,12 +2,9 @@
 import T from "./Bilingual.astro";
 import Arrow from "./Arrow.astro";
 
-const widget = "https://quetzal.3dev.mx/widget";
+export const widget = "https://quetzal.3dev.mx/widget";
 ---
 
-<a id="open-quetzal" href={widget} target="_blank" rel="noopener noreferrer">
-	Quetzal <Arrow />
-</a>
 <dialog id="quetzal" aria-label="Quetzal">
 	<div class="chat">
 		<div class="panel">
@@ -24,30 +21,34 @@ const widget = "https://quetzal.3dev.mx/widget";
 </dialog>
 
 <script>
-	const trigger = document.querySelector<HTMLAnchorElement>("#open-quetzal")!;
 	const dialog = document.querySelector<HTMLDialogElement>("#quetzal")!;
 	const frame = dialog.querySelector("iframe")!;
+	const widget = dialog.querySelector("a")!;
 
 	if (typeof dialog.showModal === "function") {
-		trigger.setAttribute("aria-haspopup", "dialog");
-		trigger.setAttribute("aria-controls", dialog.id);
-		trigger.addEventListener("click", (event) => {
-			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-			event.preventDefault();
-			dialog.showModal();
-			// Only connect on demand. Keep the conversation when the user reopens the chat.
-			if (!frame.hasAttribute("src")) {
-				// Let the widget initialize without pulling focus into its message field.
-				frame.addEventListener("load", () => { frame.hidden = false; }, { once: true });
-				frame.src = trigger.href;
-			}
-		});
+		let opener: HTMLElement;
+		for (const trigger of document.querySelectorAll<HTMLAnchorElement>("a[data-quetzal]")) {
+			trigger.setAttribute("aria-haspopup", "dialog");
+			trigger.setAttribute("aria-controls", dialog.id);
+			trigger.addEventListener("click", (event) => {
+				if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+				event.preventDefault();
+				opener = !event.isTrusted && document.activeElement instanceof HTMLElement
+					? document.activeElement : trigger;
+				dialog.showModal();
+				// Both entry points share the same conversation, loaded only on first use.
+				if (!frame.hasAttribute("src")) {
+					frame.addEventListener("load", () => { frame.hidden = false; }, { once: true });
+					frame.src = widget.href;
+				}
+			});
+		}
 		dialog.addEventListener("click", (event) => {
 			if (event.target === dialog) dialog.close();
 		});
-		dialog.addEventListener("close", () => trigger.focus({ preventScroll: true }));
+		dialog.addEventListener("close", () => opener.focus({ preventScroll: true }));
 		window.addEventListener("message", (event) => {
-			if (event.source !== frame.contentWindow || event.origin !== trigger.origin) return;
+			if (event.source !== frame.contentWindow || event.origin !== widget.origin) return;
 			if (event.data === "assistant:close") dialog.close();
 		});
 	}

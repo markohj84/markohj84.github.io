@@ -147,17 +147,26 @@ const server = http.createServer((req, res) => {
 		const widget = "https://quetzal.3dev.mx/widget";
 		const chat = p.locator("#quetzal");
 		const trigger = p.locator("#open-quetzal");
+		const contactChat = p.locator("#contact-quetzal");
 		assert.equal(await trigger.getAttribute("href"), widget);
+		assert.equal(await contactChat.getAttribute("href"), widget);
 		assert.equal(await chat.locator("iframe").getAttribute("src"), null);
-		await p.route(widget, (route) => route.fulfill({
+		const mockWidget = (route) => route.fulfill({
 			contentType: "text/html",
 			body: `<button onclick="parent.postMessage('assistant:close', '*')">Close</button>`,
-		}));
-		await go("servicios");
-		await trigger.click();
+		});
+		await p.route(widget, mockWidget);
+		await contactChat.click();
 		await chat.waitFor({ state: "visible" });
 		const close = p.frameLocator("#quetzal iframe").getByRole("button");
 		await close.waitFor();
+		await close.evaluate((button) => button.dataset.session = "open");
+		await close.click();
+		await p.waitForSelector("#contact-quetzal:focus");
+		await go("servicios");
+		await trigger.click();
+		await chat.waitFor({ state: "visible" });
+		assert.equal(await close.getAttribute("data-session"), "open", "Contact and Services share the same chat");
 		await close.click();
 		await chat.waitFor({ state: "hidden" });
 		await p.waitForSelector("#open-quetzal:focus");
@@ -263,9 +272,21 @@ const server = http.createServer((req, res) => {
 		await p.mouse.move(bb.x + bb.width * 0.3, bb.y + bb.height * 0.6, { steps: 6 });
 		await p.mouse.up();
 		assert.match(await state("#hint"), /Volver/);
+		assert.equal(await chat.isVisible(), false, "Dragging the planet must not open the chat");
 		await click("#reset");
+		await p.locator("#globe").click({ position: { x: 4, y: 4 } });
+		assert.equal(await chat.isVisible(), false, "Clicks outside the planet are ignored");
+		await p.locator("#globe").click();
+		await chat.waitFor({ state: "visible" });
+		await p.keyboard.press("Escape");
+		await p.waitForSelector("#globe:focus");
+		await p.keyboard.press("Enter");
+		await chat.waitFor({ state: "visible" });
+		await chat.locator("form button").click();
+		await p.waitForSelector("#globe:focus");
 		await click("#en");
 		assert.match(await state("#hint"), /Drag/);
+		assert.match(await contactChat.innerText(), /Chat with Quetzal/);
 		// A previous light-mode preference must not override the new fixed palette.
 		await p.evaluate(() => localStorage.setItem("mh_theme", "light"));
 		await p.reload();
@@ -377,6 +398,7 @@ const server = http.createServer((req, res) => {
 			hasTouch: true,
 			reducedMotion: "reduce",
 		});
+		await mobile.route(widget, mockWidget);
 		await mobile.goto(origin + "/#contacto");
 		await mobile.waitForFunction(() => document.querySelector("#globe").width > 400, null, {
 			timeout: 4500,
@@ -393,6 +415,13 @@ const server = http.createServer((req, res) => {
 		}
 		await swipe("#globe");
 		assert.match(await mobile.locator("#hint").innerText(), /Volver/);
+		assert.equal(await mobile.locator("#quetzal iframe").getAttribute("src"), null);
+		await mobile.locator("#globe").tap();
+		await mobile.locator("#quetzal form button").tap({ timeout: 4000 });
+		await mobile.waitForSelector("#globe:focus");
+		await mobile.locator("#contact-quetzal").tap();
+		await mobile.frameLocator("#quetzal iframe").getByRole("button").tap({ timeout: 4000 });
+		await mobile.waitForSelector("#contact-quetzal:focus");
 		await mobile.locator("#reset").tap();
 		const contactPositions = await linkPositions(mobile);
 		await mobile.locator('[data-section="experiencia"]').tap();

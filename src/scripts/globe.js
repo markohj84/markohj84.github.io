@@ -6,6 +6,7 @@ let visible = false;
 const globe = $("globe"),
 	g = globe.getContext("2d"),
 	reset = $("reset"),
+	chat = $("contact-quetzal"),
 	D = Math.PI / 180,
 	tau = 2 * Math.PI,
 	lon0 = -77,
@@ -49,6 +50,8 @@ let W,
 	R,
 	X,
 	Y,
+	chatX,
+	chatY,
 	scale,
 	lon = lon0,
 	lat = lat0,
@@ -61,8 +64,8 @@ const arrow = reset.querySelector("svg").innerHTML;
 function describe() {
 	const en = document.documentElement.lang === "en";
 	const t = en
-		? "Earth with Cholula, Mexico marked. Use the arrow keys to rotate and Home to reset."
-		: "Globo con Cholula, México marcada. Gira con las flechas y vuelve con Inicio.";
+		? "Chat with Quetzal. Earth centered near Cholula, Mexico. Use the arrow keys to rotate and Home to reset."
+		: "Habla con Quetzal. Globo con Cholula, México. Gira con las flechas y vuelve con Inicio.";
 	globe.setAttribute("aria-label", t);
 	reset.title = en ? "Return to Cholula" : "Volver a Cholula";
 	const hint = moved ? reset.title : en ? "Drag to rotate" : "Arrastra para girar";
@@ -186,36 +189,17 @@ function paint() {
 	ring(X, Y, R, "#6bf6c77d", 0.9 * s);
 	let [x, y, z] = project(homePoint);
 	if (z > 0.045) {
-		const q = Math.max(0.7, s),
-			font = Math.max(11, 13 * s),
-			name = "Cholula, MX";
-		g.font = "500 " + font + 'px "JetBrains Mono",monospace';
-		let tw = g.measureText(name).width,
-			pad = 9 * q,
-			bw = tw + 2 * pad,
-			bh = font + 12 * q;
-		const left = x > X - 0.79 * R,
-			sign = left ? -1 : 1,
-			down = y < Y + 0.52 * R ? 1 : -1;
-		let by = Math.min(H - 38 - bh / 2, Math.max(bh / 2 + 3, y + down * R * 0.234));
-		let bx = Math.max(3, Math.min(W - bw - 3, x + sign * R * 0.37 - (left ? bw : 0)));
-		let end = left ? bx + bw : bx;
+		const q = Math.max(0.7, s);
+		// Connect Cholula to the chat only while the marker faces the visitor.
+		const bend = Math.min(Math.abs(chatX - x), Math.abs(chatY - y) * 0.62);
 		g.beginPath();
 		g.moveTo(x, y);
-		g.lineTo(x + sign * Math.min(Math.abs(end - x) * 0.75, Math.abs(by - y)), by);
-		g.lineTo(end, by);
+		g.lineTo(x + Math.sign(chatX - x) * bend, y + Math.sign(chatY - y) * bend);
+		g.lineTo(chatX, y + Math.sign(chatY - y) * bend);
+		g.lineTo(chatX, chatY);
 		g.strokeStyle = "#a6ffe5";
 		g.lineWidth = 1;
 		g.stroke();
-		g.beginPath();
-		g.roundRect(bx, by - bh / 2, bw, bh, 4);
-		g.fillStyle = "#0b1915";
-		g.fill();
-		g.strokeStyle = "#66edc777";
-		g.stroke();
-		g.fillStyle = "#d6fff2";
-		g.textBaseline = "middle";
-		g.fillText(name, bx + pad, by + 0.5);
 		halo(x, y, 28 * q, "#26ffc0ec");
 		ring(x, y, 13 * q, jade, 1.15);
 		fill(x, y, 7 * q, "#065240");
@@ -233,6 +217,8 @@ function renderField() {
 	X = W * 0.5;
 	Y = (H - (compact ? 27 : 33)) * 0.5;
 	R = Math.min(W * 0.424, Y * (compact ? 0.925 : 0.89));
+	chatX = chat.offsetLeft + chat.offsetWidth * 0.38;
+	chatY = chat.offsetTop < Y ? chat.offsetTop + chat.offsetHeight : chat.offsetTop;
 	paint();
 }
 function loop(time) {
@@ -282,24 +268,34 @@ function rotate(a, b) {
 globe.onpointerdown = (e) => {
 	if (!e.isPrimary || e.button !== 0) return;
 	globe.setPointerCapture(e.pointerId);
-	active = { id: e.pointerId, x: e.clientX, y: e.clientY, a: lon, b: lat };
+	active = { id: e.pointerId, x: e.clientX, y: e.clientY, a: lon, b: lat, dragged: false };
 	animate();
 };
 globe.onpointermove = (e) => {
 	if (!active || e.pointerId !== active.id) return;
 	let dx = e.clientX - active.x,
 		dy = e.clientY - active.y;
-	if (Math.abs(dx) + Math.abs(dy) > 2) rotate(active.a - (dx / R) * 72, active.b + (dy / R) * 55);
+	if (Math.hypot(dx, dy) > 6) active.dragged = true;
+	if (active.dragged) rotate(active.a - (dx / R) * 72, active.b + (dy / R) * 55);
 };
-globe.onlostpointercapture =
-	globe.onpointercancel =
-	globe.onpointerup =
-		(e) => {
-			if (active && active.id === e.pointerId) {
-				active = null;
-				animate();
-			}
-		};
+function openChat() {
+	globe.focus({ preventScroll: true });
+	chat.click();
+}
+function endGesture(e) {
+	if (!active || e.pointerId !== active.id) return;
+	const tap = e.type === "pointerup" && !active.dragged &&
+		Math.hypot(e.clientX - active.x, e.clientY - active.y) <= 6 &&
+		Math.hypot(e.offsetX - X, e.offsetY - Y) <= R;
+	active = null;
+	animate();
+	if (tap) openChat();
+}
+globe.onlostpointercapture = globe.onpointercancel = globe.onpointerup = endGesture;
+// Assistive technology can activate the canvas without a pointer gesture.
+globe.onclick = (e) => {
+	if (e.detail === 0) openChat();
+};
 globe.onkeydown = (e) => {
 	let d = { ArrowLeft: [12, 0], ArrowRight: [-12, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key];
 	if (d) {
@@ -308,6 +304,9 @@ globe.onkeydown = (e) => {
 	} else if (e.key === "Home") {
 		e.preventDefault();
 		restore();
+	} else if (e.key === "Enter" || e.key === " ") {
+		e.preventDefault();
+		if (!e.repeat) openChat();
 	}
 };
 reset.onclick = () => {
@@ -329,7 +328,9 @@ motion.addEventListener("change", () => {
 });
 document.addEventListener("visibilitychange", animate);
 describe();
-new ResizeObserver(renderField).observe(globe);
+const size = new ResizeObserver(renderField);
+size.observe(globe);
+size.observe(chat);
 renderField();
 document.fonts.ready.then(renderField);
 animate();

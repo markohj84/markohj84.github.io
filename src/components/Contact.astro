@@ -1,6 +1,7 @@
 ---
 import Arrow from "./Arrow.astro";
 import T from "./Bilingual.astro";
+import { widget } from "./Quetzal.astro";
 import "../styles/contact.css";
 ---
 
@@ -36,7 +37,20 @@ import "../styles/contact.css";
 			</div>
 		</div>
 		<div class="art">
-			<canvas id="globe" role="group" tabindex="0" aria-label="Globo terráqueo interactivo"></canvas>
+			<canvas id="globe" role="button" tabindex="0" aria-label="Globo interactivo. Habla con Quetzal"
+				aria-haspopup="dialog" aria-controls="quetzal"></canvas>
+			<a id="contact-quetzal" data-quetzal href={widget} target="_blank" rel="noopener noreferrer">
+				<svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M20.5 11.5a9 9 0 0 1-9 9 9 9 0 0 1-4.2-1L2.5 21l1.4-4.7a9 9 0 0 1 7.6-13.8"/>
+					<path d="M17 1q.6 5.4 6 6-5.4.6-6 6-.6-5.4-6-6 5.4-.6 6-6Z"/>
+					<path d="M8 13h5m-5 3h3"/>
+				</svg>
+				<span>
+					<T es="Habla con Quetzal" en="Chat with Quetzal" />
+					<small><T es="Asistente de IA de 3dev" en="3dev’s AI assistant" /></small>
+				</span>
+				<Arrow />
+			</a>
 			<div class="guide">
 				<button id="reset" type="button"
 					><svg viewBox="0 0 24 24" aria-hidden="true"
