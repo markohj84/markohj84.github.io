@@ -41,84 +41,24 @@ export const features = [
 		},
 	},
 ];
-export const pieces = [
-	{
-		slug: "las-cholulas",
-		id: "galeria",
-		title: "Las Cholulas",
-		tag: { es: "Producto · UX/UI · IA", en: "Product · UX/UI · AI" },
-		year: "2026",
-		summary: {
-			es: "Diseñé un directorio y un menú digital con IA para los negocios de Cholula.",
-			en: "I designed a directory and an AI-powered menu for businesses in Cholula.",
-		},
-	},
-	{
-		slug: "sistema-diseno-buholegal",
-		id: "galeria-buholegal",
-		title: "Buholegal",
-		tag: { es: "Sistema de diseño", en: "Design system" },
-		year: "2022–2024",
-		summary: {
-			es: "Documenté los componentes y patrones que usa el equipo para diseñar el portal jurídico.",
-			en: "I documented the components and patterns the team uses to design the legal portal.",
-		},
-	},
-	{
-		slug: "mi-seleccion-banorte",
-		id: "galeria-mi-seleccion",
-		title: "Mi Selección Banorte",
-		tag: { es: "App · Patrocinio", en: "App · Sponsorship" },
-		year: "2019–2022",
-		summary: {
-			es: "Diseñé la interfaz de la app de Banorte para seguir a la Selección Mexicana.",
-			en: "I designed the Banorte app interface for fans following Mexico’s national team.",
-		},
-	},
-	{
-		slug: "propiedades-puebla",
-		id: "galeria-2", // Preserve links to the old gallery's second page.
-		title: "Propiedades Puebla",
-		tag: { es: "Web · Inmobiliaria", en: "Web · Real estate" },
-		year: "2024",
-		summary: {
-			es: "Diseñé y desarrollé un catálogo de propiedades con contacto directo al asesor.",
-			en: "I designed and built a property catalog with direct access to an agent.",
-		},
-	},
-	{
-		slug: "landing-promociones-banorte",
-		id: "galeria-landing",
-		title: "Landing Banorte",
-		tag: { es: "Web · Captación", en: "Web · Lead generation" },
-		year: "2018",
-		summary: {
-			es: "Diseñé y maqueté la página de descarga de la app Promociones Banorte.",
-			en: "I designed and built the download page for the Promociones Banorte app.",
-		},
-	},
-	{
-		slug: "material-publicitario-banorte",
-		id: "galeria-campanas",
-		title: "Campañas Banorte",
-		tag: { es: "Dirección gráfica", en: "Art direction" },
-		year: "2015–2025",
-		summary: {
-			es: "Creé un sistema de piezas para adaptar cada promoción a la app, el correo y las redes.",
-			en: "I created a visual system for adapting each promotion to the app, email and social media.",
-		},
-	},
-];
 
-// Keep the index, detail navigation and return anchors in the same editorial order.
-const order = [...features, ...pieces];
+export const caseTitle = (title: string) => title.replace(/^Caso de estudio: |^Case study: /, "");
+
+// The index and previous/next links use the same order.
+const order = [
+	...features.map(({ slug }) => slug),
+	"las-cholulas",
+	"sistema-diseno-buholegal",
+	"mi-seleccion-banorte",
+	"propiedades-puebla",
+	"landing-promociones-banorte",
+	"material-publicitario-banorte",
+];
 export const projectCases = [
-	...order.map(({ slug, id }) => {
+	...order.map((slug) => {
 		const item = cases.find((c) => c.slug === slug);
-		if (!item) throw new Error("La galería enlaza un caso inexistente: " + slug);
-		return { ...item, anchor: id };
+		if (!item) throw new Error("Falta el caso " + slug);
+		return item;
 	}),
-	...cases
-		.filter((c) => !order.some((item) => item.slug === c.slug))
-		.map((c) => ({ ...c, anchor: "proyectos" })),
+	...cases.filter((c) => !order.includes(c.slug)),
 ];

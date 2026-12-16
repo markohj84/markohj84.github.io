@@ -2,7 +2,7 @@
 import T from "./Bilingual.astro";
 import Arrow from "./Arrow.astro";
 import ProjectArrows from "./ProjectArrows.astro";
-import { features, pieces } from "../data/projects";
+import { features } from "../data/projects";
 import "../styles/projects.css";
 
 const photo = (slug: string) => "/assets/portfolio/" + slug + ".webp";
@@ -29,16 +29,12 @@ const pad = (n: number) => String(n).padStart(2, "0");
 				<article class="feature" data-slide={p.id} data-active={i === 0 ? "" : undefined}>
 					<div class="pitch">
 						<div class="category"><T {...p.area} /><span>{p.period}</span></div>
-						<h3><T {...p.first} /> <em>{p.second}.</em></h3>
-						<p><T {...p.summary} /></p>
-						<div class="case-actions">
+						<h3>
 							<a class="case-link" href={url(p.slug)}>
-								<T es="Ver caso" en="Case study" /><span class="sr">{" " + p.label}</span><Arrow />
+								<T {...p.first} /> <em>{p.second}.<Arrow /></em>
 							</a>
-							<a class="to-gallery" href="#galeria">
-								<T es="Ver galería" en="Gallery" /><Arrow direction="down" />
-							</a>
-						</div>
+						</h3>
+						<p><T {...p.summary} /></p>
 					</div>
 					<a class="feature-photo" href={url(p.slug)} tabindex="-1" aria-hidden="true">
 						<img loading="lazy" src={photo(p.slug)} alt="" width="890" height="825" />
@@ -46,52 +42,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
 				</article>
 			))}
 		</div>
+		<a class="all-cases" href="/casos/"><T es="Ver todos" en="View all" /><Arrow /></a>
 		<span class="sr project-status" role="status" aria-atomic="true"></span>
 	</div>
-	<section class="project-block gallery" id="galeria" aria-labelledby="gallery-title">
-		{pieces.slice(1).map(({ id }) => <span class="project-target" id={id} aria-hidden="true" />)}
-		<div class="project-heading">
-			<h3 id="gallery-title"><T es="Galería" en="Project" /><em><T es=" de proyectos." en=" gallery." /></em></h3>
-			<span class="project-count"><span>01</span> / {pad(pieces.length)}</span>
-			<ProjectArrows />
-		</div>
-		<div class="gallery-body">
-			<div class="project-slides">
-				{pieces.map((piece, i) => (
-					<article data-slide={piece.id} data-active={i === 0 ? "" : undefined}>
-						<a class="gallery-cover" href={url(piece.slug)}>
-							<img src={photo(piece.slug)} loading="lazy" alt="" />
-							<div class="cover-copy">
-								<div class="cover-meta"><span><T {...piece.tag} /></span><span>{piece.year}</span></div>
-								<h4>{piece.title}</h4>
-								<p><T {...piece.summary} /></p>
-								<span class="cover-link"><T es="Ver caso" en="Case study" /><Arrow /></span>
-							</div>
-						</a>
-					</article>
-				))}
-			</div>
-			<ol class="gallery-index">
-				{pieces.map((piece, i) => (
-					<li>
-						<a class="entry-link" href={url(piece.slug)} data-preview={i === 0 ? "" : undefined}>
-							<img src={photo(piece.slug)} loading="lazy" alt="" />
-							<span class="entry-copy">
-								<strong>{piece.title}</strong>
-								<span><T {...piece.tag} /></span>
-							</span>
-							<span class="entry-year">{piece.year}</span>
-							<Arrow />
-						</a>
-						<button class="entry-thumb" type="button" aria-current={i === 0 ? "true" : undefined}>
-							<img src={photo(piece.slug)} loading="lazy" alt="" />
-							<span class="sr"><T es="Mostrar" en="Show" /> {piece.title}</span>
-						</button>
-					</li>
-				))}
-			</ol>
-		</div>
-		<span class="sr project-status" role="status" aria-atomic="true"></span>
-	</section>
 </section>
 <script src="../scripts/projects.js"></script>

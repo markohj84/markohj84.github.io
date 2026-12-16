@@ -1,7 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import CaseMedia from "../../components/CaseMedia.astro";
-import { projectCases as cases } from "../../data/projects";
+import { caseTitle, projectCases as cases } from "../../data/projects";
 
 export function getStaticPaths() {
 	return cases.map((c, i) => ({
@@ -18,7 +18,6 @@ export function getStaticPaths() {
 const { c, i, prev, next } = Astro.props;
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const strip = (s: string) => s.replace(/^Caso de estudio: |^Case study: /, "");
 const imgs = c.imgs?.length ? c.imgs : c.img ? [c.img] : [];
 
 const btn =
@@ -27,20 +26,20 @@ const meta = "font:var(--medium) 12px/1.35 var(--mono);letter-spacing:.13em;colo
 ---
 
 <Layout
-	title={`${strip(c.title.es)} — Marco Hernández`}
+	title={`${caseTitle(c.title.es)} — Marco Hernández`}
 	description={c.summary.es}
 	image={imgs[0] ?? "/assets/marco-perfil.jpg"}
 >
 	<div style="animation:mhup .4s ease both">
 		<div data-casebar style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:30px">
-			<a href={`/#${c.anchor}`} class="hv-soft" style={`${btn};padding:13px 20px`}>
-				← <span data-l="es">VOLVER<span data-short> AL PORTAFOLIO</span></span><span data-l="en">BACK<span data-short> TO PORTFOLIO</span></span>
+			<a href={`/casos/#${c.slug}`} class="hv-soft" style={`${btn};padding:13px 20px`}>
+				← <span data-l="es">VOLVER<span data-short> A CASOS</span></span><span data-l="en">BACK<span data-short> TO CASES</span></span>
 			</a>
 			<div style="display:flex;align-items:center;gap:10px">
 				<span style="font:var(--medium) 11px/1 var(--mono);letter-spacing:.14em;color:var(--tx3)">{pad(i + 1)} / {pad(cases.length)}</span>
 				<div style="display:flex;gap:6px">
-					<a href={`/caso/${prev.slug}/`} aria-label={`Anterior / Previous · ${strip(prev.title.es)}`} title={strip(prev.title.es)} class="hv-bb" style={btn}>← <span data-short><span data-l="es">ANTERIOR</span><span data-l="en">PREV</span></span></a>
-					<a href={`/caso/${next.slug}/`} aria-label={`Siguiente / Next · ${strip(next.title.es)}`} title={strip(next.title.es)} class="hv-bb" style={btn}><span data-short><span data-l="es">SIGUIENTE</span><span data-l="en">NEXT</span></span> →</a>
+					<a href={`/caso/${prev.slug}/`} aria-label={`Anterior / Previous · ${caseTitle(prev.title.es)}`} title={caseTitle(prev.title.es)} class="hv-bb" style={btn}>← <span data-short><span data-l="es">ANTERIOR</span><span data-l="en">PREV</span></span></a>
+					<a href={`/caso/${next.slug}/`} aria-label={`Siguiente / Next · ${caseTitle(next.title.es)}`} title={caseTitle(next.title.es)} class="hv-bb" style={btn}><span data-short><span data-l="es">SIGUIENTE</span><span data-l="en">NEXT</span></span> →</a>
 				</div>
 			</div>
 		</div>
@@ -69,7 +68,7 @@ const meta = "font:var(--medium) 12px/1.35 var(--mono);letter-spacing:.13em;colo
 			</div>
 		</div>
 
-		{imgs.length > 0 && <CaseMedia images={imgs} title={strip(c.title.es)} />}
+		{imgs.length > 0 && <CaseMedia images={imgs} title={caseTitle(c.title.es)} />}
 
 		<div data-reveal data-r="2" style="display:grid;grid-template-columns:1.2fr 1fr;gap:28px;margin-top:32px">
 			<div data-pad style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:40px">
@@ -146,11 +145,11 @@ const meta = "font:var(--medium) 12px/1.35 var(--mono);letter-spacing:.13em;colo
 		<div data-reveal data-r="2" style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:32px">
 			<a href={`/caso/${prev.slug}/`} data-pad class="hv-b" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:34px;display:block">
 				<div style={meta}>← <span data-l="es">PROYECTO ANTERIOR</span><span data-l="en">PREVIOUS PROJECT</span></div>
-				<div style="font:var(--medium) 22px/1.2 var(--space);letter-spacing:-.02em;margin-top:14px"><span data-l="es">{strip(prev.title.es)}</span><span data-l="en">{strip(prev.title.en)}</span></div>
+				<div style="font:var(--medium) 22px/1.2 var(--space);letter-spacing:-.02em;margin-top:14px"><span data-l="es">{caseTitle(prev.title.es)}</span><span data-l="en">{caseTitle(prev.title.en)}</span></div>
 			</a>
 			<a href={`/caso/${next.slug}/`} data-pad class="hv-b" data-nextcard style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:34px;text-align:right;display:block">
 				<div style={meta}><span data-l="es">SIGUIENTE PROYECTO</span><span data-l="en">NEXT PROJECT</span> →</div>
-				<div style="font:var(--medium) 22px/1.2 var(--space);letter-spacing:-.02em;margin-top:14px"><span data-l="es">{strip(next.title.es)}</span><span data-l="en">{strip(next.title.en)}</span></div>
+				<div style="font:var(--medium) 22px/1.2 var(--space);letter-spacing:-.02em;margin-top:14px"><span data-l="es">{caseTitle(next.title.es)}</span><span data-l="en">{caseTitle(next.title.en)}</span></div>
 			</a>
 		</div>
 
@@ -161,7 +160,7 @@ const meta = "font:var(--medium) 12px/1.35 var(--mono);letter-spacing:.13em;colo
 			</div>
 			<div style="display:flex;gap:12px;flex-wrap:wrap">
 				<a class="hv-btn" href="https://wa.me/522223576770" target="_blank" rel="noopener" style="background:var(--blue);color:var(--onacc);border-radius:6px;padding:16px 24px;font:var(--medium) 13px/1 var(--mono);letter-spacing:.06em">WHATSAPP →</a>
-				<a class="hv-soft" href="/#proyectos" style="background:transparent;border:1px solid var(--line);border-radius:6px;padding:16px 24px;color:var(--tx2);font:var(--medium) 13px/1 var(--mono);letter-spacing:.06em"><span data-l="es">VER MÁS PROYECTOS</span><span data-l="en">MORE PROJECTS</span></a>
+				<a class="hv-soft" href="/casos/" style="background:transparent;border:1px solid var(--line);border-radius:6px;padding:16px 24px;color:var(--tx2);font:var(--medium) 13px/1 var(--mono);letter-spacing:.06em"><span data-l="es">VER TODOS</span><span data-l="en">VIEW ALL</span></a>
 			</div>
 		</div>
 	</div>

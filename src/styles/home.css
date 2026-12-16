@@ -139,9 +139,7 @@
 	filter: brightness(1.1);
 }
 .actions a:not(.primary):hover,
-.services a:hover,
-.feature a:hover,
-.gallery-cover:hover .cover-link {
+.services a:hover {
 	text-decoration: underline;
 	text-underline-offset: 5px;
 }

@@ -112,28 +112,25 @@ const server = http.createServer((req, res) => {
 		await p.waitForTimeout(100);
 		assert.equal(new URL(p.url()).hash, "#proyectos");
 		assert.equal(await p.locator("#proyectos dialog, .open-list").count(), 0);
-		assert.equal(await p.locator(".entry-link:visible").count(), 6);
+		assert.equal(await p.locator("#galeria").count(), 0);
+		assert.equal(await p.locator(".all-cases:visible").count(), 1);
+		assert.equal((await state(".all-cases")).trim(), "Ver todos");
 		await click('.project-choices [href="#buholegal"]');
 		assert.match(p.url(), /#buholegal$/);
 		await p.keyboard.press("ArrowRight");
 		assert.match(p.url(), /#ciudad-bienestar$/);
-		await click(".feature[data-active] .to-gallery");
-		await click('.gallery [data-step="1"]');
-		assert.match(p.url(), /#galeria-buholegal$/);
-		const cover = () => state(".gallery [data-active] h4");
-		assert.equal(await cover(), "Buholegal");
-		await p.locator(".entry-link").nth(2).hover();
-		assert.equal(await cover(), "Mi Selección Banorte");
-		assert.match(p.url(), /#galeria-buholegal$/, "Preview must not rewrite history");
-		await p.locator(".entry-link").nth(3).focus();
-		assert.equal(await cover(), "Propiedades Puebla");
-		await p.keyboard.press("ArrowRight");
-		assert.equal(await cover(), "Landing Banorte");
+		await click(".all-cases");
+		await p.waitForURL("**/casos/");
+		const cases = await p.locator(".case-index a").evaluateAll((links) => links.map((a) => a.pathname));
+		assert.equal(cases.length, 9);
+		await p.locator('.case-index a[href="/caso/landing-promociones-banorte/"]').focus();
 		await p.keyboard.press("Enter");
 		await p.waitForURL("**/caso/landing-promociones-banorte/");
 		await click("[data-casebar] a");
-		await p.waitForURL("**/#galeria-landing");
-		assert.equal(await cover(), "Landing Banorte");
+		await p.waitForURL("**/casos/#landing-promociones-banorte");
+		assert.equal(await p.locator(".case-index :target").getAttribute("href"), cases[7]);
+		await click(".back-projects");
+		await p.waitForURL("**/#proyectos");
 		await click('[data-section="experiencia"]');
 		await p.waitForTimeout(120);
 		assert.equal(await p.locator("[aria-current=location]").getAttribute("data-section"), "experiencia");
@@ -185,8 +182,7 @@ const server = http.createServer((req, res) => {
 		assert.equal(await p.locator("html").getAttribute("lang"), "en");
 		assert.equal(await p.locator("html").getAttribute("data-theme"), "light");
 		await go("top");
-		console.log("OK links, nav, gallery, timeline, PDF, clipboard, language, theme, globe");
-		const cases = await p.locator(".case-link, .gallery-cover").evaluateAll((links) => links.map((a) => a.pathname));
+		console.log("OK links, nav, case index, timeline, PDF, clipboard, language, theme, globe");
 		assert.equal(new Set(cases).size, 9);
 		for (let u of cases) {
 			await open(u);
@@ -231,7 +227,7 @@ const server = http.createServer((req, res) => {
 					const lineHeight = parseFloat(getComputedStyle(intro).lineHeight);
 					const main = document.querySelector(".feature[data-active] .pitch p").getBoundingClientRect();
 					const next = document
-						.querySelector(".feature[data-active] .case-actions")
+						.querySelector(".all-cases")
 						.getBoundingClientRect();
 					const spansBoundary = (canvasId, sectionId) => {
 						const canvas = document.getElementById(canvasId);
@@ -251,14 +247,14 @@ const server = http.createServer((req, res) => {
 						separated: next.top >= main.bottom,
 						nav: document.querySelector(".dock").getBoundingClientRect().right,
 						servicesFlow: spansBoundary("workflow", "servicios"),
-						galleryGap: document.querySelector("#experiencia").getBoundingClientRect().top -
-							document.querySelector("#galeria").getBoundingClientRect().bottom,
+						projectsGap: document.querySelector("#experiencia").getBoundingClientRect().top -
+							document.querySelector(".highlights").getBoundingClientRect().bottom,
 						contactFlow: spansBoundary("career-flow", "contacto"),
 					};
 				});
 				assert(
 					geometry.introLines === 2 && geometry.width <= width && geometry.nav <= width && geometry.separated &&
-						geometry.servicesFlow && geometry.contactFlow && geometry.galleryGap >= 54,
+						geometry.servicesFlow && geometry.contactFlow && geometry.projectsGap >= 54,
 					JSON.stringify({ width, language, geometry }),
 				);
 			}
@@ -299,16 +295,15 @@ const server = http.createServer((req, res) => {
 		await mobile.waitForURL("**/#proyectos");
 		await swipe(".feature[data-active] .feature-photo");
 		await mobile.waitForURL("**/#buholegal");
-		await mobile.locator(".feature[data-active] .to-gallery").tap();
-		await mobile.waitForURL("**/#galeria");
-		assert.equal(await mobile.locator(".entry-thumb:visible").count(), 6);
-		await mobile.locator(".entry-thumb").last().tap();
-		await mobile.waitForURL("**/#galeria-campanas");
-		await swipe(".gallery [data-active] .gallery-cover");
-		await mobile.waitForURL("**/#galeria");
-		assert.equal(await mobile.locator(".gallery [data-active] h4").innerText(), "Las Cholulas");
-		const strip = await mobile.locator(".gallery-index").boundingBox();
-		assert(strip.y + strip.height < dock.y, "The dock covers gallery thumbnails");
+		const all = await mobile.locator(".all-cases").boundingBox();
+		assert(all.y + all.height < dock.y, "The dock covers the link to all cases");
+		await mobile.locator(".all-cases").tap();
+		await mobile.waitForURL("**/casos/");
+		assert.equal(await mobile.locator(".case-index a").count(), 9);
+		await mobile.locator(".case-index a").nth(1).tap();
+		await mobile.waitForURL("**/caso/buholegal/");
+		await mobile.locator("[data-casebar] a").first().tap();
+		await mobile.waitForURL("**/casos/#buholegal");
 		console.log("OK touch");
 		console.log("errors", errors);
 		assert.deepEqual(errors, []);
