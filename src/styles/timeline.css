@@ -1,5 +1,6 @@
 #experiencia {
 	position: relative;
+	margin-block-start: var(--dark-gap);
 	isolation: isolate;
 	display: grid;
 	align-items: center;

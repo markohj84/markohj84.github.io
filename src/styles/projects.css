@@ -1,6 +1,7 @@
 #proyectos {
 	background: var(--paper);
 	color: var(--print);
+	padding-block-end: calc(var(--dark-gap) / 2);
 	--arrow-border: var(--hairline);
 	--arrow-fill: var(--editorial);
 	--arrow-icon: var(--paper);

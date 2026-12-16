@@ -1,6 +1,8 @@
 ---
 /* All three plates share the same projection. The pins sit on their three visible corners. */
 const corners = [[54, 154], [601.2, 157.96], [226.8, 274.96]];
+const circuit = "M67 138H101Q112 138 112 127V104Q112 93 123 93H244Q255 93 255 104V127Q255 138 266 138H287";
+const curve = "M106 165C127 57 242 185 266 73";
 const codeLines = [
 	[42, 102, 33, 51], [58, 118, 44, 75], [74, 134, 29, 42],
 	[74, 150, 60, 35], [58, 166, 25, 50], [42, 182, 15, 0],
@@ -32,6 +34,17 @@ const codeLines = [
 			<stop stop-color="currentColor" stop-opacity=".13" />
 			<stop offset="1" stop-color="currentColor" stop-opacity="0" />
 		</radialGradient>
+		<linearGradient id="signal-trail" x1="0" y1="0" x2="0" y2="1">
+			<stop stop-color="currentColor" stop-opacity="0" />
+			<stop offset="1" stop-color="currentColor" />
+		</linearGradient>
+		<radialGradient id="signal-halo">
+			<stop stop-color="currentColor" stop-opacity=".68" />
+			<stop offset="1" stop-color="currentColor" stop-opacity="0" />
+		</radialGradient>
+		<clipPath id="rail-bounds">
+			<rect x="-20" y="-6" width="40" height="326" />
+		</clipPath>
 		<pattern id="plate-dots" width="12" height="12" patternUnits="userSpaceOnUse">
 			<circle cx="6" cy="6" r=".9" fill="currentColor" opacity=".32" />
 		</pattern>
@@ -59,6 +72,15 @@ const codeLines = [
 		{corners.map(([x, y]) =>
 			<path d={`M${x} ${y}v312`} stroke="currentColor" stroke-width="1" stroke-dasharray="2 6" opacity=".45" />
 		)}
+		{corners.slice(0, 2).map(([x, y]) =>
+			<g class="rail" transform={`translate(${x} ${y})`} clip-path="url(#rail-bounds)">
+				<g class="signal">
+					<rect x="-1.45" y="-78" width="2.9" height="78" fill="url(#signal-trail)" />
+					<circle r="17" fill="url(#signal-halo)" />
+					<circle r="4" fill="var(--fg)" stroke="currentColor" stroke-width="1.6" />
+				</g>
+			</g>
+		)}
 	</g>
 
 	<g class="plane automation">
@@ -67,7 +89,8 @@ const codeLines = [
 				<use href="#plate" />
 				<rect x="18" y="18" width="324" height="180" fill="url(#plate-dots)" opacity=".56" />
 				<g stroke="currentColor" stroke-width="1.8">
-					<path d="M67 138H101Q112 138 112 127V104Q112 93 123 93H164M207 93H244Q255 93 255 104V127Q255 138 266 138H287" />
+					<path d={circuit} />
+					<path class="trace" d={circuit} pathLength="100" />
 					<path d="M92 138Q103 138 103 149V160Q103 171 114 171H245Q255 171 255 160V149Q255 138 266 138" opacity=".65" />
 					<rect x="26" y="117" width="42" height="42" rx="10" fill="var(--panel)" />
 					<path d="M50 124 36 140H46L43 152 58 135H48Z" fill="currentColor" />
@@ -78,8 +101,6 @@ const codeLines = [
 					<path d="M298 129h20v14h-11l-6 5v-5h-3zM303 136h10" />
 					{[160,182,204].map(x => <circle cx={x} cy="171" r="4" fill="var(--panel)" />)}
 				</g>
-				<circle cx="130" cy="93" r="9" fill="url(#plate-halo)" />
-				<circle cx="130" cy="93" r="3" fill="var(--fg)" />
 			</g>
 			{corners.map(([x,y]) => <use href="#pin" x={x} y={y + 312} />)}
 		</g>
@@ -96,7 +117,6 @@ const codeLines = [
 						{tail > 0 && <path d={`M${x + w + 11} ${y}h${tail}`} stroke="var(--fg)" opacity=".64" />}
 					</g>
 				)}
-				<path d="M66 176v12" stroke="var(--fg)" stroke-width="2" />
 				<g stroke="currentColor" stroke-width="4.5">
 					<path d="M251 111 227 135 251 159M298 111 322 135 298 159M286 96 264 175" />
 				</g>
@@ -122,11 +142,11 @@ const codeLines = [
 				{[0,1,2,3].map((index) => <rect x="313" y={60 + index * 31} width="18" height="18" rx="4" fill="currentColor" opacity={1 - index * .23} />)}
 				<path d="M106 165H266V73H106Z" stroke="currentColor" stroke-dasharray="3 5" opacity=".52" />
 				<path d="M106 165 127 57M266 73 242 185" stroke="var(--soft)" stroke-width="1.25" />
-				<path d="M106 165C127 57 242 185 266 73" stroke="currentColor" stroke-width="3.5" />
+				<path d={curve} stroke="currentColor" stroke-width="3.5" />
+				<path class="trace" d={curve} pathLength="100" />
 				{[[106,165],[266,73]].map(([x,y]) => <use href="#handle" x={x} y={y} />)}
 				{[[127,57],[242,185]].map(([cx,cy]) => <circle cx={cx} cy={cy} r="4" fill="var(--panel)" stroke="var(--fg)" stroke-width="1.6" />)}
 			</g>
-			<path d="M340 155 350 187 356 176 367 190 373 185 362 172 374 170Z" fill="var(--fg)" stroke="var(--bg)" stroke-width="2" />
 			{corners.map(([x,y]) => <use href="#pin" x={x} y={y} />)}
 		</g>
 	</g>
@@ -134,12 +154,47 @@ const codeLines = [
 
 <style>
 	.service-layers {
+		--transit: 2.8s;
 		width: 100%;
 		height: auto;
 		color: var(--jade);
 		stroke: none;
 	}
+	.signal,
+	.trace {
+		opacity: 0;
+		pointer-events: none;
+	}
+	.trace {
+		stroke: var(--fg);
+		stroke-width: 5;
+		stroke-dasharray: 5 105;
+	}
+	/* Alternate the two rails. Each pulse passes the code plate halfway down. */
+	@keyframes descend {
+		0% { transform: translateY(0); opacity: 0; }
+		4%, 49% { opacity: 1; }
+		50%, 100% { transform: translateY(312px); }
+		55%, 100% { opacity: 0; }
+	}
+	@keyframes draw-signal {
+		0% { stroke-dashoffset: 5; opacity: 0; }
+		8%, 44% { opacity: 0.96; }
+		52%, 100% { stroke-dashoffset: -100; opacity: 0; }
+	}
 	@media (prefers-reduced-motion: no-preference) {
+		[data-flowing] .signal {
+			animation: descend calc(2 * var(--transit)) linear infinite;
+		}
+		[data-flowing] .rail:last-child .signal {
+			animation-delay: calc(-1 * var(--transit));
+		}
+		[data-flowing] .trace {
+			animation: draw-signal var(--transit) ease-in-out infinite;
+		}
+		[data-flowing] .design-plane .trace {
+			animation-delay: calc(-0.5 * var(--transit));
+		}
 		.surface {
 			transition: transform 260ms var(--ease-out), filter 260ms ease;
 		}

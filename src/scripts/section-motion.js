@@ -18,6 +18,7 @@ function unfold() {
 	// Start above the floating navigation, especially on small screens.
 	const visible = dock.getBoundingClientRect().top - top;
 	const progress = visible / Math.min(height * 1.12, innerHeight * 0.58);
+	layers.toggleAttribute("data-flowing", progress >= 0.9 && top + height > 0);
 	planes.forEach((plane, i) => {
 		const amount = ease((progress - i * 0.19) / 0.56);
 		plane.style.opacity = amount;
@@ -32,6 +33,7 @@ function schedule() {
 
 function syncLayers() {
 	if (reduced.matches || !inView) {
+		layers.removeAttribute("data-flowing");
 		removeEventListener("scroll", schedule);
 		removeEventListener("resize", schedule);
 		cancelAnimationFrame(frame);

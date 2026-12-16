@@ -87,13 +87,19 @@ const server = http.createServer((req, res) => {
 			scrollBy({ top: top + height / 2 - dockTop, behavior: "instant" });
 		});
 		assert.deepEqual(await plateOpacity(), [1, 1, 1], "Reduced motion shows the complete illustration");
+		const pulses = () => p.locator(".service-layers .signal").evaluateAll((nodes) =>
+			nodes.flatMap((node) => node.getAnimations().map((animation) => animation.playState)),
+		);
+		assert.deepEqual(await pulses(), []);
 		await p.emulateMedia({ reducedMotion: "no-preference" });
 		await p.waitForFunction(() => Number(getComputedStyle(document.querySelector(".service-layers .automation")).opacity) < 1);
 		const [automation, code, design] = await plateOpacity();
 		assert(design > code && code > automation, "Plates should unfold from top to bottom");
 		await go("servicios");
 		assert.deepEqual(await plateOpacity(), [1, 1, 1]);
+		assert.deepEqual(await pulses(), ["running", "running"]);
 		await go("top");
+		assert.deepEqual(await pulses(), [], "The pulses stop outside the viewport");
 		await click('[data-section="contacto"]');
 		const selected = () => p.locator(".dock [aria-current]").getAttribute("data-section");
 		await p.waitForFunction(() => document.querySelector("#proyectos").getBoundingClientRect().top < innerHeight / 2);
@@ -232,12 +238,14 @@ const server = http.createServer((req, res) => {
 						separated: next.top >= main.bottom,
 						nav: document.querySelector(".dock").getBoundingClientRect().right,
 						servicesFlow: spansBoundary("workflow", "servicios"),
+						galleryGap: document.querySelector("#experiencia").getBoundingClientRect().top -
+							document.querySelector("#galeria").getBoundingClientRect().bottom,
 						contactFlow: spansBoundary("career-flow", "contacto"),
 					};
 				});
 				assert(
 					geometry.introLines === 2 && geometry.width <= width && geometry.nav <= width && geometry.separated &&
-						geometry.servicesFlow && geometry.contactFlow,
+						geometry.servicesFlow && geometry.contactFlow && geometry.galleryGap >= 54,
 					JSON.stringify({ width, language, geometry }),
 				);
 			}
