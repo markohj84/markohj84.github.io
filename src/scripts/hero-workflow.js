@@ -168,7 +168,7 @@ function servicesFlow(source, x) {
 }
 
 // Follow the final career marker even when text wraps, fonts load or the language changes.
-function contactFlow() {
+function careerFlow() {
 	const bounds = career.parentElement.getBoundingClientRect();
 	const item = lastStage.getBoundingClientRect();
 	const dot = getComputedStyle(lastStage, "::after");
@@ -177,7 +177,7 @@ function contactFlow() {
 	career.style.setProperty("--from-dot", seam + "px");
 	fit(careerCtx);
 	const compact = x < width * 0.2;
-	const gap = parseFloat(getComputedStyle(document.querySelector("#contacto")).marginTop);
+	const gap = parseFloat(getComputedStyle(career.parentElement.nextElementSibling).marginTop);
 	const reach = career.clientHeight - seam - gap;
 	const turn = seam - reach * 0.34;
 	const fork = [width * (compact ? 0.46 : 0.55), turn];
@@ -218,7 +218,7 @@ function resize() {
 	if (short) landscape();
 	else if (compact) mobile();
 	else desktop();
-	contactFlow();
+	careerFlow();
 	jade = getComputedStyle(canvas).color;
 	bg = getComputedStyle(canvas).getPropertyValue("--bg").trim();
 	draw(true);

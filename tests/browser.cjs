@@ -224,6 +224,9 @@ const server = http.createServer((req, res) => {
 		assert.equal(await p.locator(":focus").getAttribute("href"), "https://3dev.mx/");
 		let [dl] = await Promise.all([p.waitForEvent("download"), click("#download")]);
 		assert.equal(dl.suggestedFilename(), "CV_Marco_Hernandez.pdf");
+		await go("stack");
+		assert.equal(await selected(), "experiencia");
+		assert.equal(await p.locator("#stack li:visible").count(), 15);
 		await click('[data-section="contacto"]');
 		await p.waitForFunction(() => document.getElementById("globe").width > 400);
 		await click("#copy-address");
@@ -292,6 +295,10 @@ const server = http.createServer((req, res) => {
 			for (const language of ["en", "es"]) {
 				await click("#" + language);
 				assert.match(await state("#career-title"), language === "en" ? /journey/ : /profesional/);
+				assert.deepEqual(
+					await p.locator("#stack h3 [data-l]:visible").allTextContents(),
+					language === "en" ? ["Design", "Code", "Team"] : ["Diseño", "Código", "Equipo"],
+				);
 				const geometry = await p.evaluate(() => {
 					const intro = document.querySelector(".intro p");
 					const lineHeight = parseFloat(getComputedStyle(intro).lineHeight);
@@ -322,12 +329,12 @@ const server = http.createServer((req, res) => {
 						servicesFlow: spansBoundary("workflow", "servicios"),
 						projectsGap: document.querySelector("#experiencia").getBoundingClientRect().top -
 							document.querySelector(".highlights").getBoundingClientRect().bottom,
-						contactFlow: spansBoundary("career-flow", "contacto"),
+						stackFlow: spansBoundary("career-flow", "stack"),
 					};
 				});
 				assert(
 					geometry.introLines === 2 && geometry.width <= width && geometry.nav <= width && geometry.separated &&
-						geometry.contactInset && geometry.servicesFlow && geometry.contactFlow && geometry.projectsGap >= 54,
+						geometry.contactInset && geometry.servicesFlow && geometry.stackFlow && geometry.projectsGap >= 54,
 					JSON.stringify({ width, language, geometry }),
 				);
 			}

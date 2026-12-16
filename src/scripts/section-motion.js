@@ -75,5 +75,6 @@ document.querySelectorAll(`
 	.services .eyebrow, #service-title, .services li,
 	.project-heading, .project-slides, .all-cases,
 	.career-intro, .career-list li,
+	.stack-intro, .stack-group,
 	#contacto .word > *, #contacto .art, #contacto .bottom
 `).forEach((element) => entrances.observe(element));

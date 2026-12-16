@@ -6,7 +6,7 @@ const firstCase = "/caso/app-promociones-banorte/";
 const cases = readdirSync("dist/caso", { withFileTypes: true })
 	.filter((f) => f.isDirectory())
 	.map((f) => f.name);
-test("five sections and all case pages", () => {
+test("five navigation targets and all case pages", () => {
 	for (const id of ["top", "servicios", "proyectos", "experiencia", "contacto"]) {
 		assert(html.includes('id="' + id + '"'));
 		assert(html.includes('href="/#' + id + '"'));
@@ -26,6 +26,17 @@ test("five sections and all case pages", () => {
 	const legacy = readFileSync("dist/casos/index.html", "utf8");
 	assert(legacy.includes("url=" + firstCase));
 	assert(!legacy.includes("case-index"));
+});
+test("the original stack sits between experience and contact", () => {
+	const start = html.indexOf('id="stack"');
+	const end = html.indexOf('id="contacto"');
+	assert(html.indexOf('id="experiencia"') < start && start < end);
+	const lists = [...html.slice(start, end).matchAll(/<ul>(.*?)<\/ul>/gs)];
+	assert.deepEqual(lists.map(([, list]) => [...list.matchAll(/<li>(.*?)<\/li>/g)].map(([, item]) => item)), [
+		["Figma", "Adobe XD", "Photoshop", "Illustrator", "Maze · Hotjar"],
+		["HTML5", "CSS3", "JavaScript", "Bootstrap", "WordPress"],
+		["Git · GitLab", "Sourcetree", "Jira", "Slack", "Design Thinking"],
+	]);
 });
 test("internal links and media exist", () => {
 	for (const url of ["/", ...cases.map((c) => "/caso/" + c + "/")]) {
