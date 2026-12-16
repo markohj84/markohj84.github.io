@@ -36,6 +36,7 @@
 	--paper: var(--cream-50);
 	--print: var(--ink-950);
 	--editorial: var(--jade-900);
+	--on-ink-accent: var(--jade-400);
 	--secondary: var(--ink-600);
 	--hairline: var(--cream-400);
 	--bar: color-mix(in srgb, var(--bg) 96%, transparent);

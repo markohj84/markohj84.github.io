@@ -2,13 +2,12 @@
 import T from "./Bilingual.astro";
 import Arrow from "./Arrow.astro";
 import ProjectArrows from "./ProjectArrows.astro";
-import { features, galleries, projectCases } from "../data/projects";
+import { features, pieces } from "../data/projects";
 import "../styles/projects.css";
 
 const photo = (slug: string) => "/assets/portfolio/" + slug + ".webp";
 const url = (slug: string) => "/caso/" + slug + "/";
 const pad = (n: number) => String(n).padStart(2, "0");
-const strip = (s: string) => s.replace(/^Caso de estudio: |^Case study: /, "");
 ---
 
 <section id="proyectos" aria-labelledby="projects-title">
@@ -16,12 +15,6 @@ const strip = (s: string) => s.replace(/^Caso de estudio: |^Case study: /, "");
 		{features.map((item) => <span class="project-target" id={item.id} aria-hidden="true" />)}
 		<div class="project-heading">
 			<h2 id="projects-title">/ <T es="proyectos" en="projects" /></h2>
-			<button type="button" class="open-list" aria-haspopup="dialog" aria-controls="lista">
-				<svg viewBox="0 0 24 24" aria-hidden="true">
-					<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />
-				</svg>
-				<T es={`Ver los ${projectCases.length}`} en={`All ${projectCases.length}`} />
-			</button>
 			<ProjectArrows />
 		</div>
 		<div class="project-choices">
@@ -56,45 +49,49 @@ const strip = (s: string) => s.replace(/^Caso de estudio: |^Case study: /, "");
 		<span class="sr project-status" role="status" aria-atomic="true"></span>
 	</div>
 	<section class="project-block gallery" id="galeria" aria-labelledby="gallery-title">
-		<span class="project-target" id="galeria-2" aria-hidden="true"></span>
+		{pieces.slice(1).map(({ id }) => <span class="project-target" id={id} aria-hidden="true" />)}
 		<div class="project-heading">
-			<h3 id="gallery-title"><T es="Más " en="More " /><em><T es="proyectos." en="projects." /></em></h3>
-			<span class="project-count"><span>01</span> / {pad(galleries.length)}</span>
-			<ProjectArrows gallery />
+			<h3 id="gallery-title"><T es="Galería" en="Project" /><em><T es=" de proyectos." en=" gallery." /></em></h3>
+			<span class="project-count"><span>01</span> / {pad(pieces.length)}</span>
+			<ProjectArrows />
 		</div>
-		<div class="project-slides">
-			{galleries.map(({ id, items }, page) => (
-				<div class="collection" data-slide={id} data-active={page === 0 ? "" : undefined}>
-					{items.map((p, j) => (
-						<a class="piece" href={url(p.slug)}>
-							<div class="thumb"><img src={photo(p.slug)} loading="lazy" alt="" /></div>
-							<div class="piece-copy">
-								<div class="caption">
-									<span>{pad(features.length + page * 3 + j + 1)} / <T {...p.tag} /></span>
-									<span>{p.year}</span>
-								</div>
-								<h4>{p.title}<Arrow /></h4>
-								{p.summary && <p><T {...p.summary} /></p>}
+		<div class="gallery-body">
+			<div class="project-slides">
+				{pieces.map((piece, i) => (
+					<article data-slide={piece.id} data-active={i === 0 ? "" : undefined}>
+						<a class="gallery-cover" href={url(piece.slug)}>
+							<img src={photo(piece.slug)} loading="lazy" alt="" />
+							<div class="cover-copy">
+								<div class="cover-meta"><span><T {...piece.tag} /></span><span>{piece.year}</span></div>
+								<h4>{piece.title}</h4>
+								<p><T {...piece.summary} /></p>
+								<span class="cover-link"><T es="Ver caso" en="Case study" /><Arrow /></span>
 							</div>
 						</a>
-					))}
-				</div>
-			))}
+					</article>
+				))}
+			</div>
+			<ol class="gallery-index">
+				{pieces.map((piece, i) => (
+					<li>
+						<a class="entry-link" href={url(piece.slug)} data-preview={i === 0 ? "" : undefined}>
+							<img src={photo(piece.slug)} loading="lazy" alt="" />
+							<span class="entry-copy">
+								<strong>{piece.title}</strong>
+								<span><T {...piece.tag} /></span>
+							</span>
+							<span class="entry-year">{piece.year}</span>
+							<Arrow />
+						</a>
+						<button class="entry-thumb" type="button" aria-current={i === 0 ? "true" : undefined}>
+							<img src={photo(piece.slug)} loading="lazy" alt="" />
+							<span class="sr"><T es="Mostrar" en="Show" /> {piece.title}</span>
+						</button>
+					</li>
+				))}
+			</ol>
 		</div>
 		<span class="sr project-status" role="status" aria-atomic="true"></span>
 	</section>
-	<dialog id="lista" aria-labelledby="list-title">
-		<div class="list-heading">
-			<h3 id="list-title"><T es="Proyectos" en="Projects" /></h3>
-			<form method="dialog"><button><span class="sr"><T es="Cerrar" en="Close" /></span>×</button></form>
-		</div>
-		{projectCases.map((p, i) => (
-			<a href={url(p.slug)}>
-				<span class="list-index">{pad(i + 1)}</span>
-				<T es={strip(p.title.es)} en={strip(p.title.en)} />
-				<Arrow />
-			</a>
-		))}
-	</dialog>
 </section>
 <script src="../scripts/projects.js"></script>

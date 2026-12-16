@@ -73,7 +73,7 @@ document.addEventListener("animationcancel", clearEntrance);
 
 document.querySelectorAll(`
 	.services .eyebrow, #service-title, .services li,
-	.project-heading, .project-choices, .project-slides,
+	.project-heading, .project-choices, .project-slides, .gallery-index,
 	.career-intro, .career-list li,
 	#contacto .word > *, #contacto .art, #contacto .bottom
 `).forEach((element) => entrances.observe(element));

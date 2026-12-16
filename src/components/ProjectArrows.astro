@@ -1,7 +1,7 @@
 ---
 import T from "./Bilingual.astro";
-const { gallery = false, media = false } = Astro.props;
-const subject = media ? ["Imagen", "image"] : gallery ? ["Página", "page"] : ["Proyecto", "project"];
+const { media = false } = Astro.props;
+const subject = media ? ["Imagen", "image"] : ["Proyecto", "project"];
 ---
 
 <div class="project-arrows">

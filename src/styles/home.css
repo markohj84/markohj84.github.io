@@ -141,7 +141,7 @@
 .actions a:not(.primary):hover,
 .services a:hover,
 .feature a:hover,
-.gallery a:hover {
+.gallery-cover:hover .cover-link {
 	text-decoration: underline;
 	text-underline-offset: 5px;
 }
