@@ -17,17 +17,19 @@
 	place-items: center;
 	container-type: size;
 }
-#particles {
+#workflow {
 	position: absolute;
-	width: 144%;
+	inset: 0;
+	z-index: -2;
+	width: 100%;
 	height: 100%;
-	top: 0;
-	left: -22%;
 	pointer-events: none;
-	color: color-mix(in srgb, var(--jade), var(--fg) 34%);
-	mask-image: linear-gradient(to right, transparent, black 10%),
-		linear-gradient(transparent, black 6%, black 74%, transparent 95%);
-	mask-composite: intersect;
+	color: var(--jade);
+	background:
+		radial-gradient(ellipse at 62% 46%, color-mix(in srgb, currentColor 5%, transparent), transparent 55%),
+		radial-gradient(circle, color-mix(in srgb, currentColor 13%, transparent) 0.8px, transparent 1px)
+			0 0 / 24px 24px;
+	mask-image: radial-gradient(ellipse 35% 43% at 18% 51%, transparent 24%, black 100%);
 }
 .portrait {
 	/* Keep the entire head inside the scene and fade below the folded arms. */
@@ -224,9 +226,10 @@ em {
 		width: calc(100% + var(--pad) * 0.62);
 		height: min(89vw, 42svh);
 	}
-	#particles {
-		width: 140%;
-		left: -20%;
+	#workflow {
+		mask-image: radial-gradient(ellipse 62% 23% at 38% 68%, transparent 30%, black),
+			radial-gradient(ellipse 44% 21% at 18% 38%, transparent 20%, black);
+		mask-composite: intersect;
 	}
 	.portrait {
 		width: min(151cqw, 96cqh);
