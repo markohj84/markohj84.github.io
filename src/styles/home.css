@@ -59,6 +59,7 @@
 #workflow {
 	top: 0;
 	z-index: -2;
+	opacity: 0.78;
 	height: calc(100% + var(--reach));
 	background:
 		radial-gradient(ellipse at 62% 46%, color-mix(in srgb, currentColor 3%, transparent), transparent 55%),
