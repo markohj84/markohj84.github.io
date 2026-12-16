@@ -1,0 +1,64 @@
+---
+import "../styles/timeline.css";
+---
+
+<section id="experiencia" class="screen" aria-labelledby="title">
+	<div class="career">
+		<div class="top">
+			<h2 id="title">Trayectoria <span>profesional.</span></h2><a
+				class="download"
+				id="download"
+				download="CV_Marco_Hernandez.pdf"
+				href="/uploads/CV_Marco_Hernandez.pdf"
+				><span class="full" id="dtext">Descargar CV</span><span class="mobonly">CV</span><svg
+					viewBox="0 0 24 24"><path d="M12 3v17M5 13l7 7 7-7"></path></svg
+				></a>
+		</div>
+		<section class="stage" id="stage" role="tabpanel">
+			<div class="text">
+				<div class="mobileinfo"><span id="mwhen"></span><div class="arrows"></div></div>
+				<div id="copy" aria-live="polite" aria-atomic="true">
+					<p class="role" id="role">Diseñador UX/UI</p><h3 id="name">Ciudad Bienestar.</h3><p
+						class="desc"
+						id="desc"
+					>
+						Diseñé el tablero que usa el equipo de atención ciudadana de Cancún para dar seguimiento a
+						las solicitudes. En Figma creé componentes reutilizables para el sistema.
+					</p><a id="cta" class="inline" href="/caso/ciudad-bienestar/"
+						><span>Ver caso</span><svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h24v14"></path></svg
+						></a>
+				</div>
+			</div>
+			<figure>
+				<button id="photo" class="photo" aria-haspopup="dialog"
+					><img id="img" alt="Ciudad Bienestar" src="/assets/cb/dashboard-w.webp" loading="lazy" /><span
+						class="zoom"
+						><svg viewBox="0 0 24 24"><path d="M15 4h5v5M9 20H4v-5M4 9V4h5M20 15v5h-5"></path></svg
+						></span
+					><span class="imgnote" id="note"></span></button>
+			</figure>
+		</section>
+		<div class="rail">
+			<div class="end">
+				<div class="mini">
+					<strong id="counter"></strong><span class="sep"></span><span id="prompt">Elige una etapa</span>
+				</div><div class="arrows"></div>
+			</div><div class="timeline" id="timeline">
+				<div class="track"></div><div id="stops" class="stops" role="tablist" aria-label="Trayectoria">
+				</div><div class="cursor"></div>
+			</div>
+		</div>
+	</div>
+	<dialog id="viewer">
+		<img id="large" alt="" /><div class="pager">
+			<span id="caption"></span><div class="cluster">
+				<div class="arrows"></div><button
+					style="margin-left:14px"
+					class="round"
+					id="close"
+					aria-label="Cerrar">✕</button>
+			</div>
+		</div>
+	</dialog>
+</section>
+<script src="../scripts/timeline.js"></script>

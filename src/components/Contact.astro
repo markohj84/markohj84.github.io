@@ -1,0 +1,64 @@
+---
+import Arrow from "./Arrow.astro";
+import "../styles/contact.css";
+---
+
+<section id="contacto" class="screen" aria-labelledby="contact-title">
+	<section class="artboard" aria-labelledby="contact-title">
+		<div class="word">
+			<p class="over" id="over">/ contacto</p>
+			<h2 id="contact-title"><span id="hi">Hablemos</span><b>.</b></h2>
+			<p class="lede" id="lede">¿Tienes un proyecto en mente o buscas a alguien para tu equipo?</p>
+			<div class="channels">
+				<a class="wa" href="https://wa.me/522223576770" target="_blank" rel="noopener noreferrer">
+					<svg viewBox="0 0 24 24" aria-hidden="true"
+						><path d="M4.2 17a9.7 9.7 0 1 1 3.4 3.1L2 22l2.2-5Z"></path><path
+							fill="currentColor"
+							stroke="none"
+							d="M8.3 6.7c.5-.1.8.1 1 .6l1 2.2c.1.3 0 .6-.1.8l-.8 1c.9 1.7 2 2.7 3.9 3.5l1-1.2c.2-.3.6-.4.9-.2l2.1 1c.5.2.6.5.5.9-.2 1.6-1.7 2.5-3 2.3-3.3-.5-6.7-3.3-8.1-6.6-.8-2 .2-4.1 1.6-4.3Z"
+						></path></svg
+					>
+					<span id="msg">Escríbeme por WhatsApp</span></a
+				>
+				<div class="address">
+					<a id="inbox" href="mailto:marcoa.hj@gmail.com">marcoa.hj@gmail.com</a><button
+						class="copy"
+						id="copy-address"
+						aria-label="Copiar correo"
+						title="Copiar correo"
+						><svg viewBox="0 0 24 24" aria-hidden="true"
+							><rect x="8" y="8" width="13" height="13" rx="2"></rect><path
+								d="M16 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"></path></svg
+						></button
+					><span role="status" id="reply"></span>
+				</div>
+			</div>
+		</div>
+		<div class="art">
+			<canvas id="globe" role="group" tabindex="0" aria-label="Globo terráqueo interactivo"></canvas>
+			<div class="guide">
+				<button id="reset" type="button"
+					><svg viewBox="0 0 24 24" aria-hidden="true"
+						><path d="M2 12h20M6 8l-4 4 4 4M18 8l4 4-4 4"></path></svg
+					><span id="hint">Arrastra para girar</span></button>
+			</div>
+		</div>
+	</section>
+	<div class="bottom">
+		<div class="location">
+			<svg viewBox="0 0 24 24" aria-hidden="true"
+				><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.6"
+				></circle></svg
+			><span id="place">San Pedro Cholula, Puebla, México</span><time id="clock"></time>
+		</div>
+		<div class="social">
+			<a href="https://www.linkedin.com/in/marcohj84/" target="_blank" rel="noopener noreferrer"
+				>LinkedIn<Arrow /></a
+			><a href="https://www.behance.net/marcohj" target="_blank" rel="noopener noreferrer"
+				>Behance<Arrow /></a
+			><a href="https://github.com/markohj84" target="_blank" rel="noopener noreferrer"
+				>GitHub<Arrow /></a>
+		</div>
+	</div>
+</section>
+<script src="../scripts/contact.js"></script>

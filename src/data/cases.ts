@@ -139,7 +139,7 @@ export const cases: Case[] = [
       ]
     },
     tools: ["Figma", "Adobe XD", "Photoshop", "Illustrator"],
-    img: "https://mir-s3-cdn-cf.behance.net/projects/original/536ae2207093355.Y3JvcCwyMDQ1LDE2MDAsMCww.png",
+    img: "/assets/portfolio/banorte.webp",
     link: "https://www.behance.net/gallery/207093355/Caso-de-Estudio-UXUI-App-Promociones-Banorte"
   },
   {
@@ -174,7 +174,7 @@ export const cases: Case[] = [
       ]
     },
     tools: ["Figma", "HTML5", "CSS3", "JavaScript", "Hotjar"],
-    img: "https://mir-s3-cdn-cf.behance.net/projects/original/2064da191700785.Y3JvcCwyMDQ1LDE2MDAsNzUsMA.png",
+    img: "/assets/portfolio/buho.webp",
     link: "https://www.behance.net/gallery/191700785/Caso-de-Estudio-UXUI-Buholegal"
   },
   {
@@ -209,7 +209,7 @@ export const cases: Case[] = [
       ]
     },
     tools: ["Figma", "Design tokens", "Platzi patterns"],
-    img: "https://mir-s3-cdn-cf.behance.net/projects/original/2a3c45191701727.Y3JvcCwxOTE3LDE1MDAsMCww.png",
+    img: "/assets/portfolio/sistema-diseno-buholegal.webp",
     link: "https://www.behance.net/gallery/191701727/Sistema-de-Diseno-Buholegal"
   },
   {
@@ -244,7 +244,7 @@ export const cases: Case[] = [
       ]
     },
     tools: ["Adobe XD", "Photoshop", "Illustrator"],
-    img: "https://mir-s3-cdn-cf.behance.net/projects/original/cca34a191172639.Y3JvcCwxMDA3LDc4OCw0OSww.jpg",
+    img: "/assets/portfolio/mi-seleccion-banorte.webp",
     link: "https://www.behance.net/gallery/191172639/App-Mi-Seleccion-Banorte"
   },
   {
@@ -279,7 +279,7 @@ export const cases: Case[] = [
       ]
     },
     tools: ["HTML5", "CSS3", "JavaScript", "Photoshop"],
-    img: "https://mir-s3-cdn-cf.behance.net/projects/original/50cce361893973.Y3JvcCwxMzAzLDEwMTksMCwzOA.jpg",
+    img: "/assets/portfolio/landing-promociones-banorte.webp",
     link: "https://www.behance.net/gallery/61893973/Landing-Page-Promociones-Banorte"
   },
   {
@@ -314,7 +314,7 @@ export const cases: Case[] = [
       ]
     },
     tools: ["Figma", "HTML5", "CSS3", "WordPress"],
-    img: "https://mir-s3-cdn-cf.behance.net/projects/original/5dc404196545877.Y3JvcCwyNTYwLDIwMDIsMCwxMg.png",
+    img: "/assets/portfolio/propiedades-puebla.webp",
     link: "https://www.behance.net/gallery/196545877/Web-Development-Propiedades-Puebla"
   },
   {
@@ -349,7 +349,7 @@ export const cases: Case[] = [
       ]
     },
     tools: ["Photoshop", "Illustrator", "Canva"],
-    img: "https://mir-s3-cdn-cf.behance.net/projects/original/ca9b87202987287.Y3JvcCwxNzA0LDEzMzMsMTQ3LDA.jpg",
+    img: "/assets/portfolio/material-publicitario-banorte.webp",
     imgs: ["/assets/banorte-billboard.jpg", "/assets/banorte-hotsale.jpg"],
     link: "https://www.behance.net/gallery/202987287/Material-Publicitario-App-Promociones-Banorte"
   }

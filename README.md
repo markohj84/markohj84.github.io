@@ -11,6 +11,8 @@ Publicado en **https://markohj84.github.io** vía GitHub Pages.
 │   ├── assets/          # imágenes de los casos (cb/ = Ciudad Bienestar, lc/ = Las Cholulas)
 │   └── uploads/         # CV en PDF
 ├── src/
+│   ├── components/      # Proyectos, trayectoria, contacto y textos bilingües
+│   ├── scripts/         # Navegación, línea de tiempo y globo de partículas
 │   ├── data/cases.ts    # los 9 casos de estudio, con textos ES/EN
 │   ├── layouts/         # Layout.astro — head, cabecera, nav y toggles
 │   ├── pages/
@@ -20,11 +22,18 @@ Publicado en **https://markohj84.github.io** vía GitHub Pages.
 └── astro.config.mjs
 ```
 
+## Versión 3dev
+
+La portada reúne Inicio V3.2, Servicios V1, Proyectos D, Trayectoria V2 y Contacto V2. El menú conserva los enlaces históricos a las cinco secciones. Astro sirve las páginas de los casos de forma estática.
+
+Los tres casos principales y las dos composiciones de galería se ordenan en `src/components/Projects.astro`. Los nuevos casos aparecen automáticamente en el índice completo. Los recursos WebP se exportaron de las composiciones aprobadas. Las fuentes locales incluyen sus licencias en `public/fonts`.
+
+El globo usa contornos de [Natural Earth](https://www.naturalearthdata.com/) de dominio público. `src/data/land.json` alterna longitud y latitud en centésimas de grado. Se carga al acercarse a Contacto. Se detiene al salir de la sección, ocultar la pestaña o preferir movimiento reducido.
+
 ## Cómo funciona
 
 **Tema e idioma** se conmutan con atributos en `<html>`: `data-theme` (`dark`/`light`) y
-`data-lang` (`es`/`en`). Los dos idiomas viven en el DOM y el CSS muestra uno u otro
-(`[data-l="es"]` / `[data-l="en"]`), así que cambiar de idioma no re-renderiza nada.
+`data-lang` (`es`/`en`). Los textos estáticos usan `data-l`. Trayectoria y Contacto se actualizan al recibir `portfolio:language`.
 La preferencia se guarda en `localStorage` y se aplica antes del primer pintado para
 evitar parpadeo.
 
@@ -36,10 +45,14 @@ la página del caso muestra carrusel con miniaturas automáticamente.
 
 | Comando           | Acción                          |
 | :---------------- | :------------------------------ |
-| `npm install`     | Instala dependencias            |
+| `npm ci`     | Instala dependencias            |
 | `npm run dev`     | Servidor local en `localhost:4321` |
 | `npm run build`   | Compila a `./dist/`             |
 | `npm run preview` | Previsualiza la compilación     |
+
+## Validación
+
+Con Node 24, ejecuta `npm run build` y luego `node --test tests/portfolio.test.mjs` para verificar rutas, archivos locales y las secciones del HTML generado. La prueba de navegador requiere Playwright y Chrome disponibles en el entorno. Ejecuta `node tests/browser.cjs` sobre la compilación. Usa un servidor local temporal y simula la escritura al portapapeles.
 
 ## Despliegue
 

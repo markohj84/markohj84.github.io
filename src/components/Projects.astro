@@ -1,0 +1,265 @@
+---
+import T from "./Bilingual.astro";
+import Arrow from "./Arrow.astro";
+import { cases } from "../data/cases";
+import "../styles/projects.css";
+
+const features = [
+	{
+		slug: "app-promociones-banorte",
+		id: "banorte",
+		area: { es: "Banca · App móvil", en: "Banking · Mobile app" },
+		period: "2015–2025",
+		first: { es: "Promociones", en: "Promotions" },
+		second: "Banorte",
+		summary: {
+			es: "Rediseñé la navegación y el catálogo de promociones de la app de Banorte.",
+			en: "I redesigned navigation and the promotions catalog for the Banorte app.",
+		},
+	},
+	{
+		slug: "buholegal",
+		id: "buholegal",
+		area: { es: "Legaltech · UX/UI web", en: "Legaltech · Web UX/UI" },
+		period: "2018–2024",
+		first: { es: "Portal", en: "Portal" },
+		second: "Buholegal",
+		summary: {
+			es: "Rediseñé el portal jurídico para facilitar la búsqueda y la lectura desde el celular.",
+			en: "I redesigned the legal portal to make searching and reading easier on mobile.",
+		},
+	},
+	{
+		slug: "ciudad-bienestar",
+		id: "ciudad-bienestar",
+		area: { es: "Gobierno · UX/UI", en: "Government · UX/UI" },
+		period: "2025–2026",
+		first: { es: "Ciudad", en: "Ciudad" },
+		second: "Bienestar",
+		summary: {
+			es: "Diseñé el tablero para dar seguimiento a las solicitudes ciudadanas en Cancún.",
+			en: "I designed the dashboard for tracking residents’ requests in Cancún.",
+		},
+	},
+];
+const pieces = [
+	{
+		slug: "las-cholulas",
+		title: "Las Cholulas",
+		tag: { es: "Producto · UX/UI · IA", en: "Product · UX/UI · AI" },
+		year: "2026",
+		summary: {
+			es: "Diseñé un directorio y un menú digital con IA para los negocios de Cholula.",
+			en: "I designed a directory and an AI-powered menu for businesses in Cholula.",
+		},
+	},
+	{
+		slug: "sistema-diseno-buholegal",
+		title: "Buholegal",
+		tag: { es: "Sistema de diseño", en: "Design system" },
+		year: "2022–2024",
+	},
+	{
+		slug: "mi-seleccion-banorte",
+		title: "Mi Selección Banorte",
+		tag: { es: "App · Patrocinio", en: "App · Sponsorship" },
+		year: "2019–2022",
+	},
+	{
+		slug: "propiedades-puebla",
+		title: "Propiedades Puebla",
+		tag: { es: "Web · Inmobiliaria", en: "Web · Real estate" },
+		year: "2024",
+		summary: {
+			es: "Diseñé y desarrollé un catálogo de propiedades con contacto directo al asesor.",
+			en: "I designed and built a property catalog with direct access to an agent.",
+		},
+	},
+	{
+		slug: "landing-promociones-banorte",
+		title: "Landing Banorte",
+		tag: { es: "Web · Captación", en: "Web · Lead generation" },
+		year: "2018",
+	},
+	{
+		slug: "material-publicitario-banorte",
+		title: "Campañas Banorte",
+		tag: { es: "Dirección gráfica", en: "Art direction" },
+		year: "2015–2025",
+	},
+];
+const all = [...features, ...pieces];
+const names = all.map((item) => ("title" in item ? item.title : item.first.es + " " + item.second));
+const photo = (slug: string) => "/assets/portfolio/" + slug + ".webp";
+const url = (slug: string) => "/caso/" + slug + "/";
+const others = cases.filter((c) => !all.some((p) => p.slug === c.slug));
+if (all.some((p) => !cases.find((c) => p.slug === c.slug)))
+	throw new Error("La galería enlaza un caso inexistente");
+---
+
+<section id="proyectos" aria-labelledby="projects-title">
+	<h2 class="sr" id="projects-title"><T es="Proyectos" en="Projects" /></h2>
+	{
+		features.map((p, i) => (
+			<article id={p.id} class="feature screen">
+				<div class="feature-info">
+					<div class="project-controls">
+						<div class="segments">
+							0{i + 1} / 03
+							{features.map((item, j) => (
+								<a
+									href={"#" + item.id}
+									aria-label={names[j]}
+									aria-current={i === j ? "true" : undefined}
+									class:list={{ filled: j <= i }}
+								/>
+							))}
+						</div>
+						<a class="open-list" href="#lista">
+							<>
+								<T es={`Ver los ${cases.length} proyectos`} en={`All ${cases.length} projects`} />
+								<Arrow />
+							</>
+						</a>
+					</div>
+					<div class="pitch">
+						<div class="category">
+							<span>/</span>
+							{p.period}
+						</div>
+						<h3>
+							<>
+								<T {...p.first} />
+								<br />
+								<em>{p.second}.</em>
+							</>
+						</h3>
+						<p>
+							<T {...p.summary} />
+						</p>
+						<div class="case-actions">
+							<a class="case-link" href={url(p.slug)}>
+								<>
+									<T es="Ver caso" en="Case study" />
+									<span class="sr">{" " + names[i]}</span>
+									<Arrow />
+								</>
+							</a>
+							<a class="advance" href={"#" + (features[i + 1]?.id ?? "galeria")}>
+								<Arrow direction="down" />
+								{i === 2 ? (
+									<T es="Ver galería" en="Gallery" />
+								) : (
+									<>
+										<T es="Siguiente" en="Next" />
+										<span class="long">
+											<T es=" proyecto" en=" project" />
+										</span>
+									</>
+								)}
+							</a>
+						</div>
+					</div>
+				</div>
+				<a class="feature-photo" href={url(p.slug)} tabindex="-1" aria-hidden="true">
+					<img loading="lazy" src={photo(p.slug)} alt="" width="890" height="825" />
+				</a>
+			</article>
+		))
+	}
+	{
+		[0, 1].map((page) => (
+			<section class="gallery screen" id={page ? "galeria-2" : "galeria"}>
+				<div class="gallery-bar">
+					<span>
+						02 / <T es="galería" en="gallery" />
+					</span>
+					<a href={page ? "#top" : "#galeria-2"}>
+						0{page + 1} <T es="de" en="of" /> 02
+						<span>
+							{page ? <T es="Volver al inicio" en="Back to top" /> : <T es="Siguiente" en="Next" />}
+						</span>
+						<Arrow direction={page ? "up" : "down"} />
+					</a>
+				</div>
+				<h3>
+					<>
+						<T es="Más " en="More " />
+						<em>
+							<T es="proyectos." en="projects." />
+						</em>
+					</>
+				</h3>
+				<div class="collection">
+					{pieces.slice(page * 3, page * 3 + 3).map((p, j) => (
+						<a class="piece" href={url(p.slug)}>
+							<div class="thumb">
+								<img src={photo(p.slug)} loading="lazy" alt="" />
+							</div>
+							<div class="caption">
+								<span>
+									0{4 + page * 3 + j} / <T {...p.tag} />
+								</span>
+								<span>{p.year}</span>
+							</div>
+							<h4>
+								{p.slug === "mi-seleccion-banorte" ? (
+									<>
+										Mi Selección<span class="longbrand"> Banorte</span>
+									</>
+								) : (
+									p.title
+								)}
+								<Arrow />
+							</h4>
+							{p.summary && (
+								<p>
+									<T {...p.summary} />
+								</p>
+							)}
+						</a>
+					))}
+				</div>
+			</section>
+		))
+	}
+	<dialog id="lista" aria-labelledby="list-title">
+		<div class="list-heading">
+			<h3 id="list-title"><T es="Proyectos" en="Projects" /></h3><form method="dialog">
+				<button aria-label="Cerrar / Close">×</button>
+			</form>
+		</div>
+		{
+			all.map((p, i) => (
+				<a href={url(p.slug)}>
+					<span>0{i + 1}</span>
+					{names[i]}
+					<Arrow />
+				</a>
+			))
+		}
+		{
+			others.map((p, i) => (
+				<a href={url(p.slug)}>
+					<>
+						<span>{all.length + i + 1}</span>
+						<T {...p.title} />
+						<Arrow />
+					</>
+				</a>
+			))
+		}
+	</dialog>
+</section>
+<script>
+	const list = document.querySelector<HTMLDialogElement>("#lista")!;
+	document.querySelectorAll(".open-list").forEach((button) =>
+		button.addEventListener("click", (e) => {
+			e.preventDefault();
+			list.showModal();
+		}),
+	);
+	list.onclick = (e) => {
+		if (e.target === list || (e.target instanceof Element && e.target.closest("a"))) list.close();
+	};
+</script>

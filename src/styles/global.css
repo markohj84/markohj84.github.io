@@ -1,181 +1,403 @@
-/* Tokens y base del portafolio. Portado del diseño original (Claude Design).
-   El tema se conmuta con html[data-theme] y el idioma con html[data-lang]. */
-
+@font-face {
+	font-family: "Space Grotesk";
+	src: url("/fonts/space.woff2") format("woff2");
+	font-weight: 300 700;
+	font-display: swap;
+}
+@font-face {
+	font-family: "JetBrains Mono";
+	src: url("/fonts/mono.woff2") format("woff2");
+	font-display: swap;
+}
 :root {
-	--bg: #070c22; --panel: #111a3e; --panel2: #18234f; --line: rgba(255,255,255,.10);
-	--tx: #ffffff; --tx2: rgba(255,255,255,.64); --tx3: rgba(255,255,255,.38);
-	--blue: #3df1b6; --blueH: #26d49f; --cyan: #31b1ff; --oxford: #0d1637; --onacc: #062e24;
-	--dot: rgba(255,255,255,.085); --dot2: rgba(61,241,182,.10); --shadow: 0 24px 60px rgba(0,0,0,.4);
-	--ph: rgba(255,255,255,.08);
-	--navbg: rgba(16,24,58,.68); --heroA: #123499; --heroB: #0b1436; --heroLine: rgba(255,255,255,.14);
-	--ctaA: #123499; --ctaB: #0c1a4d; --waBg: #3df1b6; --waBgH: #26d49f; --waTx: #062e24;
-	--navline: rgba(255,255,255,.18); --navtx: rgba(255,255,255,.82); --navHoverTx: #000000;
-	/* una por cada línea de "Cómo trabajo" */
-	--met1: #31b1ff; --met2: #5c5cf0; --met3: #00c6a0; --met4: #ff9f45;
+	--ink-950: #0d100e;
+	--ink-850: #171e1b;
+	--ink-800: #263a33;
+	--ink-700: #3d443e;
+	--ink-600: #404942;
+	--ink-500: #516057;
+	--cream-50: #f4f3ee;
+	--cream-100: #e9eee9;
+	--cream-200: #ccddd5;
+	--cream-300: #c2c6c1;
+	--cream-400: #9fa8a2;
+	--jade-400: #42e7bb;
+	--jade-800: #085f4b;
+	--jade-900: #005348;
+	--bg: var(--ink-950);
+	--fg: var(--cream-50);
+	--soft: var(--cream-300);
+	--muted: var(--cream-400);
+	--jade: var(--jade-400);
+	--edge: var(--ink-700);
+	--pale: var(--ink-800);
+	--panel: var(--ink-850);
+	--paper: var(--cream-50);
+	--print: var(--ink-950);
+	--editorial: var(--jade-900);
+	--secondary: var(--ink-600);
+	--hairline: var(--cream-400);
+	--bar: color-mix(in srgb, var(--bg) 96%, transparent);
+	--space: "Space Grotesk", Arial, sans-serif;
+	--mono: "JetBrains Mono", monospace;
+	--pad: clamp(32px, 4.65vw, 108px);
+	--head: clamp(65px, 7.6svh, 86px);
+	--clear: clamp(84px, 11svh, 120px);
+	--tx: var(--fg);
+	--tx2: var(--soft);
+	--tx3: var(--muted);
+	--blue: var(--jade);
+	--onacc: var(--bg);
+	--line: var(--edge);
+	--panel2: var(--pale);
+	--ph: var(--pale);
+	--navbg: var(--bar);
+	--navline: var(--edge);
+	--navtx: var(--fg);
+	--shadow: none;
+	color-scheme: dark;
+	scroll-behavior: smooth;
+	scroll-padding-top: var(--head);
 }
-
-html[data-theme="light"] {
-	--bg: #f3f5fa; --panel: #ffffff; --panel2: #e9eef9; --line: rgba(4,29,85,.11);
-	--tx: #041d55; --tx2: rgba(4,29,85,.62); --tx3: rgba(4,29,85,.34);
-	--blue: #2468ff; --blueH: #1a55d8; --onacc: #ffffff; --cyan: #0a7f96;
-	--dot: rgba(4,29,85,.09); --dot2: rgba(36,104,255,.08); --shadow: 0 20px 50px rgba(4,29,85,.10);
-	--ph: rgba(4,29,85,.05);
-	--navbg: rgba(255,255,255,.68); --navline: rgba(4,29,85,.16); --navtx: rgba(4,29,85,.78); --navHoverTx: #ffffff;
-	--heroA: #ffffff; --heroB: #e9eef9; --heroLine: rgba(4,29,85,.11); --ctaA: #2468ff; --ctaB: #123ec4;
-	--waBg: #0b1a4a; --waBgH: #071026; --waTx: #ffffff;
-	--met1: #2468ff; --met2: #7c3aed; --met3: #059669; --met4: #ea7317;
+[data-theme="light"] {
+	--bg: var(--cream-50);
+	--fg: var(--ink-950);
+	--soft: var(--ink-600);
+	--muted: var(--ink-500);
+	--jade: var(--jade-800);
+	--edge: var(--cream-300);
+	--pale: var(--cream-200);
+	--panel: var(--cream-100);
+	color-scheme: light;
 }
-
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-
+* {
+	box-sizing: border-box;
+}
 body {
 	margin: 0;
 	background: var(--bg);
-	color: var(--tx);
-	font-family: Manrope, system-ui, sans-serif;
+	color: var(--fg);
+	font: 400 16px var(--space);
 	-webkit-font-smoothing: antialiased;
-	background-image:
-		radial-gradient(var(--dot) 1.1px, transparent 1.1px),
-		radial-gradient(var(--dot2) 1.1px, transparent 1.1px);
-	background-size: 22px 22px, 22px 22px;
-	background-position: 0 0, 11px 11px;
-	transition: background-color .35s ease, color .35s ease;
 }
-
-a { color: var(--tx); text-decoration: none; }
-a:hover { color: var(--blue); }
-
+a,
+button {
+	font: inherit;
+	color: inherit;
+	text-decoration: none;
+	-webkit-tap-highlight-color: transparent;
+}
+button {
+	cursor: pointer;
+	background: none;
+	border: 0;
+	padding: 0;
+}
+a:focus-visible,
+button:focus-visible {
+	outline: 3px solid var(--jade);
+	outline-offset: 4px;
+}
+svg {
+	width: 1.2em;
+	height: 1.2em;
+	display: block;
+	stroke: currentColor;
+	stroke-width: 1.65;
+	fill: none;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+header,
+.top,
+.cluster,
+.end,
+.arrows,
+.inline,
+.pager,
+nav,
+.switch,
+.round,
+.download,
+.brand,
+.tools {
+	display: flex;
+	align-items: center;
+}
+header,
+.top,
+.end,
+.pager {
+	justify-content: space-between;
+}
+header {
+	border-bottom: 1px solid var(--edge);
+	height: clamp(65px, 7.6svh, 86px);
+	padding: 0 var(--pad);
+}
+.brand {
+	font-weight: 700;
+	letter-spacing: -0.055em;
+	font-size: clamp(24px, 2vw, 36px);
+	white-space: nowrap;
+}
+.brand b {
+	color: var(--jade);
+	margin: 0 0.19em;
+}
+.tools {
+	gap: 20px;
+	font: 15px var(--mono);
+}
+.switch,
+.round,
+nav,
+.theme {
+	border: 1px solid color-mix(in srgb, var(--fg) 38%, transparent);
+	border-radius: 100px;
+}
+.switch {
+	padding: 3px;
+}
+.switch button {
+	min-width: 48px;
+	min-height: 31px;
+	border-radius: 24px;
+}
+.switch button[aria-pressed="true"],
+.download,
+nav .contact {
+	background: var(--jade);
+	color: var(--bg);
+	font-weight: 600;
+}
+.theme {
+	display: grid;
+	place-items: center;
+	font-size: 20px;
+	border-radius: 8px;
+	width: 42px;
+	height: 40px;
+}
+nav {
+	background: var(--bar);
+	font: 400 clamp(13px, 1.05vw, 18px) var(--mono);
+	padding: 6px 15px;
+	gap: clamp(2px, 1.1vw, 22px);
+	white-space: nowrap;
+}
+nav a {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	min-height: 39px;
+	padding: 0 clamp(12px, 1.36vw, 27px);
+	border-radius: 30px;
+}
+nav a:hover:not(.contact) {
+	color: var(--jade);
+}
+nav a[aria-current]:before {
+	content: "";
+	width: 9px;
+	height: 9px;
+	background: var(--jade);
+	border-radius: 50%;
+	margin-right: 9px;
+}
 /* Idioma: ambos textos viven en el DOM, el CSS muestra uno. */
-[data-l="en"] { display: none; }
-[data-l="es"] { display: contents; }
-html[data-lang="en"] [data-l="en"] { display: contents; }
-html[data-lang="en"] [data-l="es"] { display: none; }
-
-@keyframes mhpulse { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
-@keyframes mhtype { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0 0 0 0) } }
-@keyframes mhcaret { 0%,45% { opacity: 1 } 50%,95% { opacity: 0 } 100% { opacity: 1 } }
-@keyframes mhup { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
-
-/* Hovers. El diseño original los traía como atributos style-hover que su
-   runtime aplicaba inline; aquí son clases, así que necesitan !important para
-   ganarle al atributo style de cada elemento (si no, el hover no se ve). */
-.hv-b:hover { border-color: var(--blue) !important; }
-.hv-c:hover { border-color: var(--cyan) !important; }
-.hv-i:hover { border-color: #5c5cf0 !important; }
-.hv-g:hover { border-color: #00c6a0 !important; }
-.hv-fill:hover { background: var(--blue) !important; color: var(--onacc) !important; border-color: var(--blue) !important; }
-.hv-fill2:hover { background: var(--blue) !important; color: var(--onacc) !important; }
-.hv-btn:hover { background: var(--blueH) !important; color: var(--onacc) !important; }
-.hv-soft:hover { color: var(--tx) !important; border-color: var(--tx3) !important; }
-.hv-bb:hover { color: var(--tx) !important; border-color: var(--blue) !important; }
-.hv-blue:hover { color: var(--blue) !important; border-color: var(--blue) !important; }
-.hv-w:hover { color: #fff !important; }
-.hv-wbg:hover { color: #fff !important; background: rgba(255,255,255,.1) !important; }
-.hv-wa:hover { color: var(--waTx) !important; background: var(--waBgH) !important; transform: translateY(-2px); }
-
-/* Nav flotante. El color va aquí y no en el atributo style de cada enlace,
-   porque un estilo inline gana a la regla :hover y dejaba el texto casi
-   blanco sobre el fondo de acento. */
-nav a { color: var(--navtx); display: inline-flex; align-items: center; }
-nav [data-ico] { display: none; }
-nav a.hv-fill2:hover { background: var(--blue) !important; color: var(--navHoverTx) !important; }
-nav a.hv-btn { background: var(--blue); color: var(--navHoverTx); }
-nav a.hv-btn:hover { background: var(--blueH) !important; color: var(--navHoverTx) !important; }
-
-/* Aparición al hacer scroll. Las secciones sólo se ocultan si la clase
-   .js-reveal está puesta, y eso lo hace el script: sin JS (o sin soporte de
-   IntersectionObserver) el contenido se ve normal, nunca en blanco. */
-.js-reveal [data-reveal] { opacity: 0; transform: translateY(18px); }
-.js-reveal [data-reveal].vista {
-	opacity: 1;
-	transform: none;
-	transition: opacity .6s ease, transform .6s cubic-bezier(.2, .7, .3, 1);
+[data-l="en"] {
+	display: none;
+}
+[data-l="es"] {
+	display: contents;
+}
+html[data-lang="en"] [data-l="en"] {
+	display: contents;
+}
+html[data-lang="en"] [data-l="es"] {
+	display: none;
 }
 
-/* Con movimiento reducido no hay desplazamiento, pero el contenido se ve.
-   La regla global de más abajo sólo acorta transiciones; no devuelve la
-   opacidad, así que hay que anularlo aquí explícitamente. */
-@media (prefers-reduced-motion: reduce) {
-	.js-reveal [data-reveal] { opacity: 1; transform: none; transition: none; }
+header {
+	height: var(--head);
+	position: sticky;
+	z-index: 30;
+	top: 0;
+	background: var(--bg);
 }
-
+.skip {
+	position: fixed;
+	top: -100px;
+	left: 10px;
+	z-index: 41;
+	background: var(--bg);
+	padding: 15px;
+}
+.skip:focus {
+	top: 5px;
+}
+[data-theme="dark"] .moon,
+[data-theme="light"] .sun {
+	display: none;
+}
+nav.dock {
+	position: fixed;
+	bottom: max(24px, env(safe-area-inset-bottom));
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 35;
+	backdrop-filter: blur(18px);
+	text-transform: uppercase;
+}
+nav .contact[aria-current]:before {
+	background: currentColor;
+	width: 7px;
+	height: 7px;
+}
+.download {
+	display: inline-flex;
+	align-items: center;
+}
+h1,
+h2,
+h3,
+p,
+figure {
+	margin: 0;
+}
+button,
+a {
+	touch-action: manipulation;
+}
+a:focus-visible,
+button:focus-visible {
+	outline-color: currentColor;
+}
+:where(.screen) {
+	min-height: calc(100svh - var(--head));
+}
+.case-page {
+	max-width: 1320px;
+	margin: auto;
+	padding: 34px var(--pad) 135px;
+}
+.case-page a:hover,
+.hv-soft:hover {
+	color: var(--jade);
+}
+.hv-b:hover,
+.hv-bb:hover {
+	border-color: var(--jade) !important;
+}
+.hv-btn:hover,
+.hv-fill:hover {
+	background: var(--jade) !important;
+	color: var(--bg) !important;
+	filter: brightness(1.1);
+}
+@keyframes mhup {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+}
 @media (max-width: 1000px) {
-	/* [data-r="stats"] queda fuera a propósito: los dos contadores se quedan
-	   uno al lado del otro también en móvil. */
-	[data-r="hero"], [data-r="2"], [data-r="sec"], [data-r="3"] {
-		grid-template-columns: 1fr !important;
+	[data-r] {
+		grid-template-columns: minmax(0, 1fr) !important;
 	}
-	[data-span="2"] { grid-column: span 1 !important; }
-	/* al apilarse, las tarjetas anterior/siguiente se alinean igual */
-	[data-nextcard] { text-align: left !important; }
-	[data-r="sec"] { gap: 24px !important; }
-	[data-big] { font-size: 64px !important; }
+	[data-nextcard] {
+		text-align: left !important;
+	}
 }
-
+@media (max-width: 900px) {
+	:root {
+		--head: 61px;
+		--pad: 5.3vw;
+		--clear: calc(77px + env(safe-area-inset-bottom));
+	}
+	.brand {
+		font-size: clamp(18px, 4.9vw, 26px);
+	}
+	.tools {
+		gap: 10px;
+		font-size: 12px;
+	}
+	.switch {
+		padding: 2px;
+	}
+	.switch button {
+		min-width: 34px;
+		min-height: 26px;
+	}
+	.theme {
+		width: 32px;
+		height: 32px;
+		font-size: 16px;
+	}
+	nav.dock {
+		width: 94vw;
+		max-width: 580px;
+		justify-content: space-between;
+		padding: 5px 8px;
+		gap: 0;
+		font-size: clamp(10px, 2.65vw, 14px);
+		bottom: max(14px, env(safe-area-inset-bottom));
+	}
+	nav a {
+		padding: 0 1.5vw;
+		min-height: 38px;
+	}
+	nav a[aria-current]:before {
+		width: 6px;
+		height: 6px;
+		margin-right: 5px;
+	}
+	nav .contact {
+		padding: 0 2.4vw;
+	}
+}
 @media (max-width: 640px) {
-	[data-h1] { font-size: 44px !important; }
-	[data-pad] { padding: 24px !important; }
-	/* Las etiquetas de esquina (01 / PERFIL, 04 / CV…) están ancladas a 22px
-	   del borde, pero aquí el padding de la tarjeta baja a 24px y quedaban
-	   encimadas con la primera línea de contenido. En móvil pasan al flujo. */
-	[data-tag] {
-		position: static !important;
-		display: block;
-		text-align: right;
-		margin-bottom: 14px;
+	[data-pad] {
+		padding: 20px !important;
 	}
-	/* El nav flotante no cabe entero en un móvil: los tres enlaces largos
-	   pasan a icono. El texto no se borra, se oculta visualmente, para que
-	   siga siendo el nombre accesible del enlace. */
-	body > nav { max-width: calc(100vw - 20px); overflow-x: auto; scrollbar-width: none; }
-	body > nav::-webkit-scrollbar { display: none; }
-	body > nav a { padding: 11px 10px !important; letter-spacing: .04em !important; white-space: nowrap; }
-	nav [data-ico] { display: block; }
-	/* Navegación de las páginas de caso: en una fila estrecha no cabe el
-	   texto completo, así que se oculta visualmente (sigue siendo el nombre
-	   accesible) y quedan la flecha y "VOLVER". */
+	[data-h1] {
+		font-size: clamp(28px, 8vw, 40px) !important;
+		overflow-wrap: anywhere;
+	}
 	[data-short] {
-		position: absolute; width: 1px; height: 1px;
-		overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+		display: none;
 	}
-	/* los dos botones del hero caben en una línea si se aprieta el relleno */
-	[data-herobtns] > a { padding: 15px 16px !important; }
-	nav [data-txt] {
-		position: absolute; width: 1px; height: 1px;
-		overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+	[data-casebar] {
+		gap: 8px !important;
+	}
+	[data-casebar] a {
+		padding: 12px !important;
+	}
+	.case-page {
+		overflow-wrap: anywhere;
 	}
 }
-
+@media (max-width: 370px) {
+	nav.dock {
+		font-size: 9px;
+		padding: 3px 5px;
+	}
+	.brand {
+		font-size: 16px;
+	}
+	.tools {
+		gap: 5px;
+	}
+}
 @media (prefers-reduced-motion: reduce) {
-	html { scroll-behavior: auto; }
-	/* También hay que anular el retardo: sin esto, las animaciones escalonadas
-	   (el logo, que entra en tres tiempos) siguen apareciendo por partes. */
-	*, *::before, *::after {
-		animation-duration: .01ms !important;
-		animation-delay: -1ms !important;
-		animation-iteration-count: 1 !important;
-		transition-duration: .01ms !important;
-		transition-delay: 0s !important;
+	:root {
+		scroll-behavior: auto;
 	}
-}
-
-/* Pantallas muy estrechas (iPhone SE y similares): el logo más los toggles
-   no caben con el padding normal y empujan scroll lateral. */
-/* El logo a 24px no cabe junto a los toggles por debajo de ~440px. */
-@media (max-width: 440px) {
-	[data-logo] { font-size: 18px !important; }
-}
-
-@media (max-width: 380px) {
-	[data-shell] { padding-left: 14px !important; padding-right: 14px !important; }
-	[data-logo] { font-size: 17px !important; }
-	/* las pastillas de idioma llevan estilo inline desde JS, de ahí el !important */
-	#mh-lang span { padding: 7px 9px !important; }
-	#mh-theme { width: 36px !important; height: 36px !important; }
-	body > nav { gap: 2px !important; }
-	body > nav a { padding: 11px 7px !important; }
-	/* la barra de las páginas de caso se pasa por un par de píxeles a 320 */
-	[data-casebar] { gap: 8px !important; }
-	[data-casebar] > a { padding: 13px 13px !important; }
+	*,
+	*::before,
+	*::after {
+		transition: none !important;
+		animation: none !important;
+	}
 }

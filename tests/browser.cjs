@@ -1,0 +1,215 @@
+const { chromium } = require("playwright"),
+	fs = require("fs"),
+	http = require("http"),
+	path = require("path"),
+	assert = require("node:assert/strict");
+
+const server = http.createServer((req, res) => {
+	const url = new URL(req.url, "http://localhost");
+	const filePath = path.resolve("dist", "." + url.pathname);
+	if (!filePath.startsWith(path.resolve("dist") + path.sep) && filePath !== path.resolve("dist")) {
+		res.writeHead(403);
+		res.end();
+		return;
+	}
+	let file = filePath;
+	if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file += "/index.html";
+	if (!fs.existsSync(file)) {
+		res.writeHead(404);
+		res.end();
+		return;
+	}
+	res.setHeader(
+		"Content-Type",
+		{
+			html: "text/html; charset=utf-8",
+			js: "text/javascript",
+			css: "text/css",
+			webp: "image/webp",
+			woff2: "font/woff2",
+			pdf: "application/pdf",
+			svg: "image/svg+xml",
+		}[file.split(".").pop()] || "application/octet-stream",
+	);
+	fs.createReadStream(file).pipe(res);
+});
+(async () => {
+	await new Promise((r) => server.listen(0, "127.0.0.1", r));
+	const origin = "http://127.0.0.1:" + server.address().port,
+		b = await chromium.launch({ channel: "chrome", headless: true });
+	try {
+		const p = await b.newPage({ reducedMotion: "reduce" }),
+			errors = [];
+		p.setDefaultTimeout(4000);
+		p.on("pageerror", (e) => {
+			console.log("ERROR", e.message);
+			errors.push(e.message);
+		});
+		p.on("response", (r) => {
+			if (r.status() >= 400) errors.push(r.url());
+		});
+		await p.addInitScript(() => {
+			Object.defineProperty(navigator, "clipboard", {
+				value: { writeText: async (t) => (window.testCopy = t) },
+			});
+		});
+		const open = async (url = "/") => {
+			await p.goto(origin + url);
+			await p.evaluate(async () => await document.fonts.ready);
+		};
+		const go = async (id) => {
+			await p.evaluate(
+				(id) => document.getElementById(id).scrollIntoView({ block: "start", behavior: "instant" }),
+				id,
+			);
+			await p.waitForTimeout(110);
+		};
+
+		await open();
+		const click = (sel) => p.locator(sel).first().click({ timeout: 3300 });
+		const state = async (id) => p.locator(id).first().innerText();
+		await p.setViewportSize({ width: 1440, height: 900 });
+		await click(".primary");
+		await p.waitForTimeout(100);
+		assert.equal(new URL(p.url()).hash, "#proyectos");
+		await click(".open-list");
+		assert.equal(await p.locator("#lista a").count(), 9);
+		await p.keyboard.press("Escape");
+		await click("#banorte .advance");
+		assert.match(p.url(), /#buholegal$/);
+		await click("#buholegal .advance");
+		await click("#ciudad-bienestar .advance");
+		await click("#galeria .gallery-bar a");
+		assert.match(p.url(), /#galeria-2$/);
+		await click('[data-section="experiencia"]');
+		await p.waitForTimeout(120);
+		assert.equal(await p.locator("[aria-current=location]").getAttribute("data-section"), "experiencia");
+		await click("#stop0");
+		assert.match(await state("#name"), /Educación/);
+		await p.keyboard.press("ArrowRight");
+		assert.match(await state("#name"), /Banorte/);
+		await click("#photo");
+		assert(await p.locator("#viewer").isVisible());
+		await p.keyboard.press("ArrowRight");
+		assert.match(await state("#name"), /Buholegal/);
+		await p.keyboard.press("Escape");
+		await click("#stop4");
+		assert.match(await state("#name"), /Cholulas/);
+		let [dl] = await Promise.all([p.waitForEvent("download"), click("#download")]);
+		assert.equal(dl.suggestedFilename(), "CV_Marco_Hernandez.pdf");
+		await click('[data-section="contacto"]');
+		await p.waitForFunction(() => document.getElementById("globe").width > 400);
+		await click("#copy-address");
+		assert.equal(await p.evaluate(() => window.testCopy), "marcoa.hj@gmail.com");
+		await p.focus("#globe");
+		await p.keyboard.press("ArrowLeft");
+		assert.match(await state("#hint"), /Volver/);
+		await p.keyboard.press("Home");
+		assert.match(await state("#hint"), /Arrastra/);
+		const bb = await p.locator("#globe").boundingBox();
+		await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2);
+		await p.mouse.down();
+		await p.mouse.move(bb.x + bb.width * 0.3, bb.y + bb.height * 0.6, { steps: 6 });
+		await p.mouse.up();
+		assert.match(await state("#hint"), /Volver/);
+		await click("#reset");
+		await click("#en");
+		assert.match(await state("#hint"), /Drag/);
+		await click("#theme");
+		await p.reload();
+		await p.waitForTimeout(250);
+		assert.equal(await p.locator("html").getAttribute("lang"), "en");
+		assert.equal(await p.locator("html").getAttribute("data-theme"), "light");
+		await go("top");
+		console.log("OK links, nav, modal, timeline, PDF, clipboard, language, theme, globe");
+		const cases = await p.locator("#lista a").evaluateAll((links) => links.map((a) => a.pathname));
+		assert.equal(new Set(cases).size, 9);
+		for (let u of cases) {
+			await open(u);
+			assert(await p.locator("h1").isVisible());
+			assert(await p.locator("#mh-hero").evaluate((el) => el.naturalWidth > 0));
+			for (let [width, height] of [
+				[320, 640],
+				[390, 844],
+				[1440, 900],
+			]) {
+				await p.setViewportSize({ width, height });
+				const sz = await p.evaluate(() => document.documentElement.scrollWidth);
+				assert(sz <= width, u + " at " + width);
+			}
+			if (u.includes("ciudad-bienestar")) {
+				let prev = await p.locator("#mh-hero").getAttribute("src");
+				await click("#mh-next");
+				assert.notEqual(prev, await p.locator("#mh-hero").getAttribute("src"));
+			}
+		}
+		console.log("tested 9 routes");
+		await open();
+		await click("#es");
+		await click("#theme");
+		for (const [width, height] of [
+			[320, 640],
+			[390, 844],
+			[430, 932],
+			[768, 1024],
+			[1024, 768],
+			[1280, 720],
+			[1440, 900],
+			[1586, 992],
+		]) {
+			await p.setViewportSize({ width, height });
+			for (const language of ["en", "es"]) {
+				await click("#" + language);
+				const geometry = await p.evaluate(() => {
+					const main = document.querySelector("#banorte .pitch p").getBoundingClientRect();
+					const next = document.querySelector("#banorte .advance").getBoundingClientRect();
+					return {
+						width: document.documentElement.scrollWidth,
+						separated: next.top >= main.bottom,
+						nav: document.querySelector(".dock").getBoundingClientRect().right,
+					};
+				});
+				assert(
+					geometry.width <= width && geometry.nav <= width && geometry.separated,
+					JSON.stringify({ width, language, geometry }),
+				);
+			}
+		}
+		const mobile = await b.newPage({
+			viewport: { width: 390, height: 844 },
+			isMobile: true,
+			hasTouch: true,
+			reducedMotion: "reduce",
+		});
+		await mobile.goto(origin + "/#contacto");
+		await mobile.waitForFunction(() => document.querySelector("#globe").width > 400, null, {
+			timeout: 4500,
+		});
+		const cd = await mobile.context().newCDPSession(mobile);
+		async function swipe(sel) {
+			let rect = await mobile.locator(sel).boundingBox();
+			let y = rect.y + rect.height * 0.5;
+			for (let j = 0; j <= 7; j++)
+				await cd.send("Input.dispatchTouchEvent", {
+					type: j === 0 ? "touchStart" : j === 7 ? "touchEnd" : "touchMove",
+					touchPoints: j === 7 ? [] : [{ x: rect.x + rect.width * (0.74 - 0.068 * j), y }],
+				});
+		}
+		await swipe("#globe");
+		assert.match(await mobile.locator("#hint").innerText(), /Volver/);
+		await mobile.locator("#reset").tap();
+		await mobile.locator('[data-section="experiencia"]').tap();
+		await mobile.waitForTimeout(180);
+		await swipe("#photo");
+		assert.match(await mobile.locator("#name").innerText(), /Cholulas/);
+		console.log("OK touch");
+		console.log("errors", errors);
+		assert.deepEqual(errors, []);
+	} finally {
+		await b.close();
+		server.close();
+	}
+})().catch((e) => {
+	console.error(e);
+	process.exit(1);
+});
