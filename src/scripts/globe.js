@@ -50,7 +50,6 @@ let W,
 	X,
 	Y,
 	scale,
-	light,
 	lon = lon0,
 	lat = lat0,
 	active = null,
@@ -108,12 +107,12 @@ function paint() {
 		let v = p[0] * sl + p[2] * cl;
 		return [X + R * (p[0] * cl - p[2] * sl), Y - R * (p[1] * cp - v * sp), p[1] * sp + v * cp];
 	}
-	const jade = light ? "#08664e" : "#42e7bb",
+	const jade = "#42e7bb",
 		s = Math.min(1.65, Math.max(0.58, R / 248));
 	const atm = g.createRadialGradient(X, Y, R * 0.9, X, Y, R * 1.19);
 	atm.addColorStop(0, "transparent");
-	atm.addColorStop(0.34, light ? "#1987671a" : "#16e6ac20");
-	atm.addColorStop(0.48, light ? "#19876708" : "#16e6ac09");
+	atm.addColorStop(0.34, "#16e6ac20");
+	atm.addColorStop(0.48, "#16e6ac09");
 	atm.addColorStop(1, "transparent");
 	fill(X, Y, R * 1.19, atm);
 	g.fillStyle = jade;
@@ -130,22 +129,16 @@ function paint() {
 	}
 	g.globalAlpha = 1;
 	let ocean = g.createRadialGradient(X + 0.24 * R, Y + 0.35 * R, 0.05 * R, X, Y, R);
-	for (let [i, c] of light
-		? [
-				[0, "#f4f3ee"],
-				[0.89, "#e3efe7"],
-				[1, "#c6e0d5"],
-			]
-		: [
-				[0, "#090f0d"],
-				[0.66, "#0c1916"],
-				[0.92, "#0d2822"],
-				[0.991, "#104037"],
-				[1, "#19604c"],
-			])
+	for (let [i, c] of [
+		[0, "#090f0d"],
+		[0.66, "#0c1916"],
+		[0.92, "#0d2822"],
+		[0.991, "#104037"],
+		[1, "#19604c"],
+	])
 		ocean.addColorStop(i, c);
 	fill(X, Y, R, ocean);
-	g.strokeStyle = light ? "#085f4b29" : "#61edc52b";
+	g.strokeStyle = "#61edc52b";
 	g.lineWidth = 0.72 * s;
 	g.beginPath();
 	for (let l of lines) {
@@ -162,16 +155,14 @@ function paint() {
 		}
 	}
 	g.stroke();
-	g.fillStyle = light ? "#23675339" : "#5ee9c247";
+	g.fillStyle = "#5ee9c247";
 	g.beginPath();
 	for (let p of sea) {
 		let [x, y, z] = project(p);
 		if (z > 0.01) dot(x, y, (0.24 + p[3] * 0.56) * s);
 	}
 	g.fill();
-	const shades = light
-		? ["#83b5a2", "#539981", "#37836c", "#197359", "#0d644e", "#055442"]
-		: ["#157461", "#209b81", "#26c49d", "#42e7bb", "#75f4d1", "#c7ffed"];
+	const shades = ["#157461", "#209b81", "#26c49d", "#42e7bb", "#75f4d1", "#c7ffed"];
 	const batches = shades.map(() => []);
 	for (let p of land) {
 		let v = p[0] * sl + p[2] * cl,
@@ -192,7 +183,7 @@ function paint() {
 		for (let j = 0; j < b.length; j += 3) dot(b[j], b[j + 1], b[j + 2]);
 		g.fill();
 	}
-	ring(X, Y, R, light ? "#09664966" : "#6bf6c77d", 0.9 * s);
+	ring(X, Y, R, "#6bf6c77d", 0.9 * s);
 	let [x, y, z] = project(homePoint);
 	if (z > 0.045) {
 		const q = Math.max(0.7, s),
@@ -213,19 +204,19 @@ function paint() {
 		g.moveTo(x, y);
 		g.lineTo(x + sign * Math.min(Math.abs(end - x) * 0.75, Math.abs(by - y)), by);
 		g.lineTo(end, by);
-		g.strokeStyle = light ? "#085f4b" : "#a6ffe5";
+		g.strokeStyle = "#a6ffe5";
 		g.lineWidth = 1;
 		g.stroke();
 		g.beginPath();
 		g.roundRect(bx, by - bh / 2, bw, bh, 4);
-		g.fillStyle = light ? "#f4f3ee" : "#0b1915";
+		g.fillStyle = "#0b1915";
 		g.fill();
-		g.strokeStyle = light ? "#08664e77" : "#66edc777";
+		g.strokeStyle = "#66edc777";
 		g.stroke();
-		g.fillStyle = light ? "#054334" : "#d6fff2";
+		g.fillStyle = "#d6fff2";
 		g.textBaseline = "middle";
 		g.fillText(name, bx + pad, by + 0.5);
-		halo(x, y, 28 * q, light ? "#11e1a5dd" : "#26ffc0ec");
+		halo(x, y, 28 * q, "#26ffc0ec");
 		ring(x, y, 13 * q, jade, 1.15);
 		fill(x, y, 7 * q, "#065240");
 		fill(x, y, 4.8 * q, "#f7fff9");
@@ -238,7 +229,6 @@ function renderField() {
 	globe.width = Math.round(W * scale);
 	globe.height = Math.round(H * scale);
 	g.setTransform(scale, 0, 0, scale, 0, 0);
-	light = document.documentElement.dataset.theme === "light";
 	const compact = matchMedia("(max-width:680px)").matches;
 	X = W * 0.5;
 	Y = (H - (compact ? 27 : 33)) * 0.5;
@@ -329,7 +319,6 @@ reset.onclick = () => {
 	rotate(lon - 22, lat);
 };
 document.addEventListener("portfolio:language", describe);
-document.addEventListener("portfolio:theme", renderField);
 new IntersectionObserver(([entry]) => {
 	visible = entry.isIntersecting;
 	animate();

@@ -20,6 +20,8 @@ test("five sections and all case pages", () => {
 test("internal links and media exist", () => {
 	for (const url of ["/", "/casos/", ...cases.map((c) => "/caso/" + c + "/")]) {
 		const page = readFileSync("dist" + url + "index.html", "utf8");
+		assert(page.includes('aria-label="Marco Hernández"'), url + " wordmark");
+		assert(!page.includes('id="theme"'), url + " theme switch");
 		const ids = [...page.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
 		assert.equal(ids.length, new Set(ids).size, url + " duplicate ids");
 		for (const [, link] of page.matchAll(/\s(?:href|src|srcset)="([/#][^"]*)"/g)) {

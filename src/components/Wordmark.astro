@@ -1,0 +1,89 @@
+---
+const home = Astro.url.pathname === "/";
+---
+
+<a class="brand" href="/#top" aria-label="Marco Hernández">
+	<svg viewBox="0 0 366 42" aria-hidden="true" fill-rule="evenodd">
+		<!-- Marco -->
+		<path d="M0 34V6h6l9.5 15L25 6h6v28h-5.8V15.6l-9.7 15-9.7-15V34Z" />
+		<path d="M50.9 13.5h5.6V34h-5.6v-2.5a8.3 8.3 0 0 1-6.8 3C38.2 34.5 34 30 34 23.8S38.2 13 44.1 13c3.1 0 5.3 1.2 6.8 3Zm-5.6 4.6a5.7 5.7 0 1 0 0 11.4 5.7 5.7 0 1 0 0-11.4Z" />
+		<path d="M60.6 34V13.5h5.7V17c1.5-2.8 3.7-4.2 8.1-3.8v5.7h-2c-4 0-6.1 2.1-6.1 6.3V34Z" />
+		<path d="M96.7 20.5 91.3 22c-.7-2.4-2.5-3.8-5.1-3.8a5.6 5.6 0 0 0 0 11.2c2.6 0 4.4-1.4 5.1-3.8l5.4 1.5c-1.3 4.6-5.2 7.4-10.5 7.4-6.4 0-11.1-4.5-11.1-10.7S79.8 13 86.2 13c5.3 0 9.2 2.9 10.5 7.5Z" />
+		<path d="M110 13a11.1 10.75 0 1 0 0 21.5 11.1 10.75 0 1 0 0-21.5Zm0 5.1a5.5 5.65 0 1 0 0 11.3 5.5 5.65 0 1 0 0-11.3Z" />
+		<path class="jade" d="M123 38 134 3h5.4l-11 35Z" />
+		<!-- Hernández -->
+		<path d="M143 6h4.2v11.7h14.6V6h4.2v28h-4.2V21.6h-14.6V34H143Z" />
+		<path id="brand-e" d="M190.9 25.2h-17.2c.6 3.6 3.1 5.8 7 5.8 2.7 0 4.8-1.2 6.1-3.3l3.5 1.7c-1.9 3.4-5.2 5.1-9.7 5.1-6.5 0-11.1-4.5-11.1-10.7S174 13 180.4 13c6.5 0 10.5 4.4 10.5 10.8Zm-17.2-3.3h13c-.5-3.3-2.8-5.4-6.3-5.4s-5.9 2.1-6.7 5.4Z" />
+		<path d="M194.5 34V13.5h4v3.6c1.6-2.9 4.3-4.3 8.2-3.9v4.1h-1.6c-3.9 0-6.6 2.5-6.6 7.2V34Z" />
+		<path id="brand-n" d="M210 34V13.5h4v3a8.2 8.2 0 0 1 7.1-3.5c5.2 0 8.3 3.5 8.3 9.2V34h-4.1V22.7c0-3.8-1.9-6-5.2-6-3.5 0-6.1 2.6-6.1 6.7V34Z" />
+		<path d="M250.6 13.5h4V34h-4v-3.2a9 9 0 0 1-7.6 3.7c-6 0-10.4-4.6-10.4-10.7S237 13 243 13a9 9 0 0 1 7.6 3.7Zm-7.1 3.2a7 7.05 0 1 0 0 14.1 7 7.05 0 1 0 0-14.1Z" />
+		<path class="jade" d="m242 10 3.8-6.5h5.1l-5.6 6.5Z" />
+		<use href="#brand-n" x="49" />
+		<path d="M299.6 5h4v29h-4v-3.2a9 9 0 0 1-7.6 3.7c-6 0-10.4-4.6-10.4-10.7S286 13 292 13a9 9 0 0 1 7.6 3.7Zm-7.1 11.7a7 7.05 0 1 0 0 14.1 7 7.05 0 1 0 0-14.1Z" />
+		<use href="#brand-e" x="137.5" />
+		<path d="M331 13.5h17.6v3.2l-12.4 13.8H349V34h-18.3v-3.1L343 17h-12Z" />
+		<path class="jade" d="M352 31h14v3.5h-14Z" />
+		{home && (
+			<g class="pen">
+				<rect width="366" height="42" />
+				<rect fill="currentColor" y="5" width="3" height="30" />
+			</g>
+		)}
+	</svg>
+</a>
+
+<style>
+	.brand {
+		display: flex;
+		align-items: center;
+		width: clamp(238px, 21vw, 354px);
+		min-height: 44px;
+	}
+	.brand svg {
+		width: 100%;
+		height: auto;
+		fill: currentColor;
+		stroke: none;
+		overflow: hidden;
+	}
+	.jade {
+		fill: var(--jade);
+	}
+	.pen {
+		display: none;
+		color: var(--jade);
+		fill: var(--bg);
+	}
+	@media (max-width: 900px) {
+		.brand {
+			width: min(56vw, 248px);
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.pen {
+			display: block;
+			animation: type-name 1.65s steps(1, end) forwards;
+		}
+		/* Each stop is a glyph boundary in the SVG viewBox. Pause on the slash. */
+		@keyframes type-name {
+			0% { transform: translateX(0); }
+			5% { transform: translateX(32px); }
+			10% { transform: translateX(58px); }
+			14% { transform: translateX(75px); }
+			18% { transform: translateX(98px); }
+			22% { transform: translateX(122px); }
+			28% { transform: translateX(141px); }
+			37% { transform: translateX(168px); }
+			42% { transform: translateX(193px); }
+			46% { transform: translateX(208px); }
+			50% { transform: translateX(231px); }
+			56% { transform: translateX(257px); }
+			60% { transform: translateX(280px); }
+			65% { transform: translateX(305px); }
+			69% { transform: translateX(330px); }
+			73%, 90% { transform: translateX(352px); color: var(--jade); }
+			82% { transform: translateX(352px); color: var(--bg); }
+			100% { transform: translateX(366px); }
+		}
+	}
+</style>

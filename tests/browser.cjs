@@ -77,6 +77,23 @@ const server = http.createServer((req, res) => {
 				}),
 			);
 		const initialPositions = await linkPositions(p);
+		const brand = p.getByRole("link", { name: "Marco Hernández", exact: true });
+		assert.equal(await brand.getAttribute("href"), "/#top");
+		assert.equal(await brand.locator(".pen").isVisible(), false, "Reduced motion shows the name immediately");
+		const headerPosition = await p.locator(".switch").boundingBox();
+		await p.emulateMedia({ reducedMotion: "no-preference" });
+		const stops = await brand.locator(".pen").evaluate((pen) => {
+			const [animation] = pen.getAnimations();
+			const duration = animation.effect.getTiming().duration;
+			animation.pause();
+			return [0, 0.3, 0.7, 1].map((fraction) => {
+				animation.currentTime = duration * fraction;
+				return pen.getBoundingClientRect().left;
+			});
+		});
+		assert(stops.every((x, i) => !i || x > stops[i - 1]), "The cursor advances across the name");
+		assert.deepEqual(await p.locator(".switch").boundingBox(), headerPosition);
+		await p.emulateMedia({ reducedMotion: "reduce" });
 		assert.equal(await p.locator("#headline").evaluate((el) => getComputedStyle(el).fontWeight), "500");
 		const plateOpacity = () => p.locator(".service-layers .plane").evaluateAll((planes) =>
 			planes.map((plane) => Number(getComputedStyle(plane).opacity)),
@@ -121,6 +138,7 @@ const server = http.createServer((req, res) => {
 		assert.match(p.url(), /#ciudad-bienestar$/);
 		await click(".all-cases");
 		await p.waitForURL("**/casos/");
+		assert.equal(await brand.locator(".pen").count(), 0, "The index keeps the wordmark static");
 		const cases = await p.locator(".case-index a").evaluateAll((links) => links.map((a) => a.pathname));
 		assert.equal(cases.length, 9);
 		await p.locator('.case-index a[href="/caso/landing-promociones-banorte/"]').focus();
@@ -176,13 +194,15 @@ const server = http.createServer((req, res) => {
 		await click("#reset");
 		await click("#en");
 		assert.match(await state("#hint"), /Drag/);
-		await click("#theme");
+		// A previous light-mode preference must not override the new fixed palette.
+		await p.evaluate(() => localStorage.setItem("mh_theme", "light"));
 		await p.reload();
 		await p.waitForTimeout(250);
 		assert.equal(await p.locator("html").getAttribute("lang"), "en");
-		assert.equal(await p.locator("html").getAttribute("data-theme"), "light");
+		assert.equal(await p.locator("html").evaluate((root) => getComputedStyle(root).colorScheme), "dark");
+		assert.equal(await p.locator("#theme").count(), 0);
 		await go("top");
-		console.log("OK links, nav, case index, timeline, PDF, clipboard, language, theme, globe");
+		console.log("OK links, nav, case index, timeline, PDF, clipboard, language, wordmark, globe");
 		assert.equal(new Set(cases).size, 9);
 		for (let u of cases) {
 			await open(u);
@@ -206,7 +226,6 @@ const server = http.createServer((req, res) => {
 		console.log("tested 9 routes");
 		await open();
 		await click("#es");
-		await click("#theme");
 		for (const [width, height] of [
 			[320, 640],
 			[390, 844],

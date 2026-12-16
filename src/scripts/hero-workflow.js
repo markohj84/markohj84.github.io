@@ -219,10 +219,6 @@ function resize() {
 	else if (compact) mobile();
 	else desktop();
 	contactFlow();
-	palette();
-}
-
-function palette() {
 	jade = getComputedStyle(canvas).color;
 	bg = getComputedStyle(canvas).getPropertyValue("--bg").trim();
 	draw(true);
@@ -340,4 +336,3 @@ visibility.observe(canvas);
 visibility.observe(career);
 motion.addEventListener("change", syncMotion);
 document.addEventListener("visibilitychange", syncMotion);
-document.addEventListener("portfolio:theme", palette);

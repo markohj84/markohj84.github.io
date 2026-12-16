@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import Wordmark from "../components/Wordmark.astro";
 
 interface Props {
 	title?: string;
@@ -24,7 +25,7 @@ const nav = [
 const canonical = new URL(Astro.url.pathname, Astro.site ?? "https://markohj84.github.io");
 ---
 
-<html lang="es" data-theme="dark" data-lang="es">
+<html lang="es" data-lang="es">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -44,7 +45,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? "https://markohj84.g
 		<script is:inline>
 			const root = document.documentElement;
 			try {
-				if (localStorage.getItem("mh_theme") === "light") root.dataset.theme = "light";
 				if (localStorage.getItem("mh_lang") === "en") root.dataset.lang = root.lang = "en";
 			} catch {}
 		</script>
@@ -54,17 +54,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? "https://markohj84.g
 			><span data-l="es">Saltar al contenido</span><span data-l="en">Skip to content</span></a
 		>
 		<header>
-			<a class="brand" href="/#top">Marco <b>/</b> Hernández</a><div class="tools">
-				<div class="switch" role="group" aria-label="Idioma / Language">
-					<button id="es" aria-pressed="true">ES</button><button id="en" aria-pressed="false">EN</button>
-				</div><button class="theme" id="theme" aria-label="Cambiar tema"
-					><svg class="sun" viewBox="0 0 24 24"
-						><circle cx="12" cy="12" r="4"></circle><path
-							d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.6 1.6m10.8 10.8L19 19M5 19l1.6-1.6M17.4 6.6 19 5"
-						></path></svg
-					><svg class="moon" viewBox="0 0 24 24"
-						><path d="M21 13A9 9 0 1111 3a8 8 0 0010 10Z"></path></svg
-					></button>
+			<Wordmark />
+			<div class="switch" role="group" aria-label="Idioma / Language">
+				<button id="es" aria-pressed="true">ES</button>
+				<button id="en" aria-pressed="false">EN</button>
 			</div>
 		</header>
 		<main id="contenido" class:list={{ "case-page": !home }}><slot /></main>
