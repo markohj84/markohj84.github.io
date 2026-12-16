@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import T from "../components/Bilingual.astro";
 import Arrow from "../components/Arrow.astro";
+import Portrait from "../components/Portrait.astro";
 import ServiceLayers from "../components/ServiceLayers.astro";
 import Quetzal from "../components/Quetzal.astro";
 import Projects from "../components/Projects.astro";
@@ -46,17 +47,7 @@ const services = [
 >
 	<section id="top" class="hero screen" aria-labelledby="headline">
 		<canvas id="workflow" aria-hidden="true"></canvas>
-		<div class="scene">
-			<div class="portrait">
-				<img
-					src="/assets/portfolio/marco.webp"
-					alt="Marco Hernández"
-					width="1122"
-					height="1402"
-					fetchpriority="high"
-				/>
-			</div>
-		</div>
+		<Portrait />
 		<h1 id="headline">
 			<span class="design"><T es="Diseño" en="Design" /></span>
 			<span class="code"><T es="Código" en="Code" /></span>

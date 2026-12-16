@@ -1,0 +1,136 @@
+---
+import T from "./Bilingual.astro";
+---
+
+<div class="scene">
+	<div class="portrait">
+		<div class="portrait-art">
+			<img class="photo" src="/assets/portfolio/marco.webp" alt="Marco Hernández"
+				width="1122" height="1402" fetchpriority="high" />
+			<img class="sprite" src="/assets/portfolio/marco-pixel.webp" alt=""
+				width="1122" height="1402" fetchpriority="low" decoding="sync" />
+			<canvas aria-hidden="true" hidden></canvas>
+		</div>
+		<button type="button" class="portrait-switch" hidden>
+			<span class="caption">
+				<span class="to-avatar">
+					<svg viewBox="0 0 13 10" aria-hidden="true">
+						<path fill-rule="evenodd" d="M2 0h1v1H2zm8 0h1v1h-1zM3 1h1v1H3zm6 0h1v1H9zM2 3h2V2h5v1h2v1h1v1h1v3h-1V6h-1v2H2V6H1v2H0V5h1V4h1zm1 1v2h2V4zm5 0v2h2V4zM2 8h2v1H2zm7 0h2v1H9zM1 9h2v1H1zm9 0h2v1h-2z"/>
+					</svg>
+					<T es="Ver avatar" en="View avatar" />
+				</span>
+				<span class="to-photo">
+					<svg viewBox="0 0 13 10" aria-hidden="true">
+						<path fill-rule="evenodd" d="M4 0h5v1h1v1h3v8H0V2h3V1h1zm1 3v1H4v3h1v1h3V7h1V4H8V3zm1 1h1v1h1v1H7v1H6V6H5V5h1z"/>
+					</svg>
+					<T es="Ver foto" en="View photo" />
+				</span>
+			</span>
+		</button>
+	</div>
+</div>
+
+<script src="../scripts/portrait.js"></script>
+
+<style>
+	.portrait {
+		position: relative;
+	}
+	.portrait-art {
+		position: relative;
+		mask-image: linear-gradient(black 76%, rgb(0 0 0 / 35%) 87%, transparent 94%);
+	}
+	.photo {
+		display: block;
+		width: 100%;
+		height: auto;
+		mask-image: url("/assets/portfolio/marco-mask.svg");
+		mask-size: 100% 100%;
+	}
+	.sprite, canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+	/* Match the eyes and wrists of the two illustrations. */
+	.sprite {
+		width: 92%;
+		height: 92%;
+		top: 3.2%;
+		left: 4%;
+		visibility: hidden;
+	}
+	[data-avatar] .sprite {
+		visibility: visible;
+	}
+	[data-avatar] .photo, .portrait-art:has(canvas:not([hidden])) img {
+		visibility: hidden;
+	}
+	.portrait-switch {
+		position: absolute;
+		inset: 11% 19% 13% 20%;
+		outline: none;
+	}
+	.caption {
+		position: absolute;
+		bottom: 2%;
+		right: 2%;
+		padding: 0 14px;
+		min-height: 40px;
+		display: grid;
+		place-items: center;
+		white-space: nowrap;
+		font: 400 clamp(12px, 0.94vw, 15px)/1 var(--mono);
+		background: var(--bg);
+		border-radius: 6px;
+		border: 1px solid color-mix(in srgb, var(--jade) 52%, transparent);
+		transition: color var(--m-fast), border-color var(--m-fast);
+	}
+	.caption > span {
+		display: flex;
+		align-items: center;
+		gap: 0.7em;
+	}
+	.caption svg {
+		fill: var(--jade);
+		stroke: none;
+		width: 1.36em;
+		height: auto;
+	}
+	.caption .to-photo, [data-avatar] .to-avatar {
+		display: none;
+	}
+	[data-avatar] .to-photo {
+		display: flex;
+	}
+	.portrait-switch:focus-visible .caption {
+		outline: 2px solid var(--jade);
+		outline-offset: 4px;
+	}
+	@media (hover: hover) {
+		.portrait-switch:hover .caption {
+			color: var(--jade);
+			border-color: currentColor;
+		}
+	}
+	@media (min-width: 761px) and (max-height: 760px) {
+		.caption {
+			bottom: 7%;
+		}
+	}
+	@media (max-width: 760px), (max-height: 540px) {
+		.caption {
+			font-size: 11px;
+			min-height: 32px;
+			padding-inline: 10px;
+			bottom: -4%;
+		}
+	}
+	@media (orientation: landscape) and (max-height: 540px) {
+		.caption {
+			bottom: 12%;
+			right: -12%;
+		}
+	}
+</style>

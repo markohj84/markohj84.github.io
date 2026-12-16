@@ -80,6 +80,18 @@ const server = http.createServer((req, res) => {
 		const brand = p.getByRole("link", { name: "Marco Hernández", exact: true });
 		assert.equal(await brand.getAttribute("href"), "/#top");
 		assert.equal(await brand.locator(".pen").isVisible(), false, "Reduced motion shows the name immediately");
+		const portrait = p.locator(".portrait-switch");
+		const transition = p.locator(".portrait canvas");
+		await portrait.waitFor();
+		assert.match(await portrait.innerText(), /Ver avatar/);
+		const heroPosition = await p.locator(".intro").boundingBox();
+		await portrait.focus();
+		await p.keyboard.press("Enter");
+		assert(await p.locator(".portrait .sprite").isVisible());
+		assert(!await transition.isVisible(), "Reduced motion skips the pixel dissolve");
+		assert.match(await portrait.innerText(), /Ver foto/);
+		await p.keyboard.press("Space");
+		assert(await p.locator(".portrait .photo").isVisible());
 		const headerPosition = await p.locator(".switch").boundingBox();
 		await p.emulateMedia({ reducedMotion: "no-preference" });
 		const stops = await brand.locator(".pen").evaluate((pen) => {
@@ -93,6 +105,13 @@ const server = http.createServer((req, res) => {
 		});
 		assert(stops.every((x, i) => !i || x > stops[i - 1]), "The cursor advances across the name");
 		assert.deepEqual(await p.locator(".switch").boundingBox(), headerPosition);
+		await portrait.click();
+		await transition.waitFor({ state: "visible" });
+		await transition.waitFor({ state: "hidden" });
+		assert(await p.locator(".portrait .sprite").isVisible());
+		assert.deepEqual(await p.locator(".intro").boundingBox(), heroPosition, "The portrait cannot move the copy");
+		await portrait.click();
+		await transition.waitFor({ state: "visible" });
 		await p.emulateMedia({ reducedMotion: "reduce" });
 		assert.equal(await p.locator("#headline").evaluate((el) => getComputedStyle(el).fontWeight), "500");
 		const plateOpacity = () => p.locator(".service-layers .plane").evaluateAll((planes) =>
@@ -343,7 +362,13 @@ const server = http.createServer((req, res) => {
 		await mobile.waitForURL("**/caso/buholegal/");
 		await mobile.locator("[data-casebar] a").first().tap();
 		await mobile.waitForURL("**/#proyectos");
-		console.log("OK touch");
+		await mobile.locator('[data-section="top"]').tap();
+		await mobile.waitForURL("**/#top");
+		await mobile.locator(".portrait-switch").tap();
+		assert(await mobile.locator(".portrait .sprite").isVisible());
+		await mobile.locator(".portrait-switch .caption").tap();
+		assert(await mobile.locator(".portrait .photo").isVisible());
+		console.log("OK touch and portrait");
 		console.log("errors", errors);
 		assert.deepEqual(errors, []);
 	} finally {
