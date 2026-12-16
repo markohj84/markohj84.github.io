@@ -53,12 +53,12 @@ import T from "./Bilingual.astro";
 		width: 100%;
 		height: 100%;
 	}
-	/* Match the eyes and wrists of the two illustrations. */
+	/* Align the hairline and glasses with the portrait during the dissolve. */
 	.sprite {
-		width: 92%;
-		height: 92%;
-		top: 3.2%;
-		left: 4%;
+		width: 90%;
+		height: 90%;
+		top: 4%;
+		left: 5%;
 		visibility: hidden;
 	}
 	[data-avatar] .sprite {
@@ -120,6 +120,10 @@ import T from "./Bilingual.astro";
 		}
 	}
 	@media (max-width: 760px), (max-height: 540px) {
+		/* Leave space for the raised elbow on narrow screens. */
+		.sprite {
+			left: 3.5%;
+		}
 		.caption {
 			font-size: 11px;
 			min-height: 32px;
