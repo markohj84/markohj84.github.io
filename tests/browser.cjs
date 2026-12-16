@@ -181,6 +181,7 @@ const server = http.createServer((req, res) => {
 			[320, 640],
 			[390, 844],
 			[430, 932],
+			[568, 320],
 			[768, 1024],
 			[1024, 768],
 			[1280, 720],
@@ -192,6 +193,8 @@ const server = http.createServer((req, res) => {
 				await click("#" + language);
 				assert.match(await state("#career-title"), language === "en" ? /journey/ : /profesional/);
 				const geometry = await p.evaluate(() => {
+					const intro = document.querySelector(".intro p");
+					const lineHeight = parseFloat(getComputedStyle(intro).lineHeight);
 					const main = document.querySelector(".feature[data-active] .pitch p").getBoundingClientRect();
 					const next = document
 						.querySelector(".feature[data-active] .case-actions")
@@ -209,6 +212,7 @@ const server = http.createServer((req, res) => {
 					};
 					return {
 						width: document.documentElement.scrollWidth,
+						introLines: Math.round(intro.getBoundingClientRect().height / lineHeight),
 						separated: next.top >= main.bottom,
 						nav: document.querySelector(".dock").getBoundingClientRect().right,
 						servicesFlow: spansBoundary("workflow", "servicios"),
@@ -216,7 +220,7 @@ const server = http.createServer((req, res) => {
 					};
 				});
 				assert(
-					geometry.width <= width && geometry.nav <= width && geometry.separated &&
+					geometry.introLines === 2 && geometry.width <= width && geometry.nav <= width && geometry.separated &&
 						geometry.servicesFlow && geometry.contactFlow,
 					JSON.stringify({ width, language, geometry }),
 				);
