@@ -18,7 +18,7 @@ const glyphs = Object.fromEntries(Object.entries(icons).map(([name, d]) => [name
 // A signal traverses the diagram in 12 seconds, with another halfway behind it.
 const interval = 6;
 const elapsed = (arrival) => (time + 3 * interval - arrival) % interval;
-let width, height, unit, jade, bg;
+let width, height, unit, jade, bg, iconColors;
 let nodes, paths, careerPaths;
 let time = 2.04;
 const visible = new Set();
@@ -219,8 +219,19 @@ function resize() {
 	else if (compact) mobile();
 	else desktop();
 	careerFlow();
-	jade = getComputedStyle(canvas).color;
-	bg = getComputedStyle(canvas).getPropertyValue("--bg").trim();
+	const styles = getComputedStyle(canvas);
+	const token = (name) => styles.getPropertyValue(name).trim();
+	jade = styles.color;
+	bg = token("--bg");
+	iconColors = {
+		trigger: token("--accent-brand"),
+		branch: token("--accent-team"),
+		code: token("--accent-product"),
+		data: token("--accent-team"),
+		spark: jade,
+		send: token("--accent-brand"),
+		check: jade,
+	};
 	draw(true);
 }
 
@@ -262,6 +273,7 @@ function signal(ctx, { path, line, length, start, end, secondary }) {
 }
 
 function node([icon, x, y, arrival]) {
+	const accent = iconColors[icon];
 	const since = elapsed(arrival);
 	const delta = Math.min(since, interval - since);
 	const light = Math.exp(-delta * delta * 5);
@@ -273,18 +285,18 @@ function node([icon, x, y, arrival]) {
 	ctx.fillStyle = bg;
 	ctx.globalAlpha = 1;
 	ctx.fill();
-	ctx.fillStyle = ctx.strokeStyle = jade;
-	ctx.globalAlpha = 0.025 + light * 0.1;
+	ctx.fillStyle = ctx.strokeStyle = accent;
+	ctx.globalAlpha = 0.045 + light * 0.1;
 	ctx.fill();
 	ctx.lineWidth = 1.2;
 	ctx.globalAlpha = 0.22 + light * 0.46;
 	ctx.shadowBlur = light * 9;
-	ctx.shadowColor = jade;
+	ctx.shadowColor = accent;
 	ctx.stroke();
 	ctx.translate(-11, -11);
 	ctx.scale(22 / 24, 22 / 24);
 	ctx.lineWidth = 1.65;
-	ctx.globalAlpha = 0.46 + 0.46 * light;
+	ctx.globalAlpha = 0.62 + 0.34 * light;
 	ctx.stroke(glyphs[icon]);
 	ctx.restore();
 }
