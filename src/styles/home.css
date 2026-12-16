@@ -2,76 +2,58 @@
 	position: relative;
 	isolation: isolate;
 	overflow: clip;
-	display: flex;
-	align-items: end;
-	min-height: max(calc(100svh - var(--head)), 51vw);
-	padding: 0 var(--pad) max(var(--clear), 10vw);
+	display: grid;
+	align-content: center;
+	justify-items: start;
+	gap: clamp(24px, 4.6svh, 64px);
+	padding: clamp(36px, 5svh, 88px) var(--pad) var(--clear);
 }
 .scene {
 	position: absolute;
-	inset: 0;
 	z-index: -1;
+	inset: 0 0 0 51%;
+	display: grid;
+	grid-template: 100% / 100%;
+	place-items: center;
+	container-type: size;
 }
 #particles {
 	position: absolute;
-	width: 61%;
+	width: 112%;
 	height: 94%;
-	left: 19.5%;
-	top: -3%;
+	top: 1%;
+	left: -6%;
 	color: var(--jade);
 	opacity: 0.88;
-}
-.mask-def {
-	position: absolute;
-	width: 0;
-	height: 0;
+	mask-image: linear-gradient(black 68%, transparent 97%);
 }
 .portrait {
-	position: absolute;
-	left: 50%;
-	top: 2.8%;
-	height: 96%;
-	width: 59vw;
-	transform: translateX(-50%);
-	mask-image: linear-gradient(black 83%, transparent 98%);
+	/* Keep the entire head inside the scene and fade below the folded arms. */
+	width: min(141cqw, 88cqh);
+	mask-image: linear-gradient(black 76%, rgb(0 0 0 / 35%) 87%, transparent 94%);
 }
 .portrait img {
+	display: block;
 	width: 100%;
 	height: auto;
-	position: absolute;
-	top: -8vw;
-	clip-path: url(#silhouette);
+	mask-image: url("/assets/portfolio/marco-mask.svg");
+	mask-size: 100% 100%;
 }
 .hero h1 {
-	position: absolute;
-	inset: 0;
-	font-size: 13.03vw;
-	letter-spacing: -0.069em;
+	font-size: min(9.65vw, 16.3svh);
+	letter-spacing: -0.071em;
 	font-weight: 700;
-	line-height: 0.98;
-	pointer-events: none;
-}
-.hero h1 > span {
-	position: absolute;
-	top: 13%;
+	line-height: 0.94;
 	white-space: nowrap;
+	margin-left: -0.045em;
 }
-.design {
-	left: 3.5%;
-}
-.code {
-	right: 3.76%;
+.hero .design {
+	display: block;
 }
 .hero h1 .ai {
-	right: 4.9%;
-	top: calc(13% + 13.4vw);
-	font-size: 0.91em;
+	margin-left: 0.13em;
 	color: var(--jade);
 	letter-spacing: -0.065em;
-}
-.intro {
-	position: relative;
-	z-index: 1;
 }
 .discipline,
 .eyebrow,
@@ -95,7 +77,8 @@
 .intro p {
 	margin: 1vw 0 2.1vw;
 	color: var(--soft);
-	max-width: 14.6em;
+	max-width: min(21em, 44vw);
+	text-wrap: balance;
 	font-size: clamp(17px, 1.74vw, 36px);
 	line-height: 1.27;
 	letter-spacing: -0.02em;
@@ -219,81 +202,50 @@ em {
 	.services .number {
 		font-size: 20px;
 	}
-	.hero {
-		padding-bottom: 125px;
-	}
-	.intro p {
-		max-width: 15em;
-	}
 }
 @media (min-width: 761px) and (max-aspect-ratio: 1/1) {
-	.portrait {
-		width: 59vw;
-		top: 6%;
-		height: 82%;
-	}
-	.hero h1 > span {
-		top: 13%;
-	}
-	.hero h1 .ai {
-		top: calc(13% + 14vw);
-	}
-	.hero {
-		min-height: 90vw;
-	}
 	.services {
 		min-height: 80vw;
 	}
 }
 @media (max-width: 760px) {
 	.hero {
-		display: block;
-		padding: 0 var(--pad) calc(var(--clear) + 25px);
+		grid-template-columns: 47% 53%;
+		align-items: center;
+		gap: clamp(6px, 1.7svh, 20px) 0;
+		padding: 16px var(--pad) var(--clear);
 	}
 	.scene {
 		position: relative;
-		margin-inline: calc(-1 * var(--pad));
-		height: clamp(278px, min(54svh, 100svh - 357px), 620px);
+		inset: auto;
+		grid-area: 1 / 2;
+		width: calc(100% + var(--pad) * 0.62);
+		height: min(89vw, 42svh);
 	}
 	#particles {
-		left: 0;
-		top: 0;
-		width: 100%;
-		height: 92%;
+		width: 132%;
+		left: -16%;
 	}
 	.portrait {
-		height: 91%;
-		top: 4%;
-		width: auto;
-		aspect-ratio: 0.94;
-		mask-image: linear-gradient(black 75%, transparent 96%);
-	}
-	.portrait img {
-		top: -12%;
+		width: min(151cqw, 96cqh);
 	}
 	.hero h1 {
-		position: absolute;
-		inset: auto var(--pad) 0;
-		font-size: clamp(46px, 15.2vw, 82px);
-		line-height: 0.91;
-		letter-spacing: -0.075em;
-	}
-	.hero h1 > span {
-		position: static;
-	}
-	.hero .design {
-		display: block;
+		grid-area: 1 / 1;
+		font-size: 12.8vw;
+		line-height: 0.98;
 	}
 	.hero h1 .ai {
-		font-size: 1em;
-		margin-left: 0.23em;
+		display: block;
+		margin-left: 0;
+	}
+	.intro {
+		grid-column: 1 / -1;
 	}
 	.discipline {
-		margin-top: clamp(19px, 3svh, 30px);
 		font-size: 14px;
 	}
 	.intro p {
-		max-width: 20em;
+		max-width: 25em;
 		font-size: clamp(16px, 4.43vw, 21px);
 		line-height: 1.4;
 		margin: 13px 0 clamp(20px, 4.3svh, 42px);
@@ -374,22 +326,66 @@ em {
 	.intro p {
 		margin-bottom: 1.6vw;
 	}
-	.hero {
-		padding-bottom: 8.6vw;
-	}
 }
 @media (max-width: 370px) and (max-height: 700px) {
-	.scene {
-		height: clamp(225px, 100svh - 358px, 315px);
-	}
-	.discipline {
-		margin-top: 15px;
-	}
 	.intro p {
 		margin: 8px 0 15px;
 		font-size: 15px;
 	}
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
 	.hero {
-		padding-bottom: var(--clear);
+		display: grid;
+		grid-template-columns: 100%;
+		gap: 14px;
+		padding-block: 18px var(--clear);
+	}
+	.scene {
+		grid-area: auto;
+		position: absolute;
+		inset: 0 0 36px 56%;
+		width: auto;
+		height: auto;
+	}
+	.portrait {
+		width: min(141cqw, 88cqh);
+	}
+	.hero h1 {
+		font-size: min(10vw, 12svh);
+	}
+	.hero h1 .ai {
+		display: inline;
+		margin-left: 0.13em;
+	}
+	.intro p {
+		max-width: 50vw;
+		font-size: 14px;
+		line-height: 1.25;
+		margin-block: 6px 12px;
+	}
+	.actions {
+		gap: 3vw;
+	}
+	.actions a.primary {
+		font-size: 14px;
+		padding: 0.6em 1em;
+	}
+	.actions a:not(.primary) {
+		font-size: 13px;
+	}
+}
+
+@media (orientation: landscape) and (max-height: 400px) {
+	.hero {
+		gap: 10px;
+		padding-top: 12px;
+	}
+	.hero h1 {
+		font-size: 6.1vw;
+	}
+	.hero .design {
+		display: inline;
+		margin-right: 0.16em;
 	}
 }
