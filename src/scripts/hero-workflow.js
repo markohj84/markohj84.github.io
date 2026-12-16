@@ -1,6 +1,9 @@
 // Decorative workflow. Each pulse reaches a node as the next branch starts.
 const canvas = document.querySelector("#workflow");
 const ctx = canvas.getContext("2d");
+const career = document.querySelector("#career-flow");
+const careerCtx = career.getContext("2d");
+const lastStage = document.querySelector(".career-list li:last-child");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const icons = {
 	trigger: "M13 2 4 14h7l-1 8 10-13h-8z",
@@ -16,16 +19,19 @@ const glyphs = Object.fromEntries(Object.entries(icons).map(([name, d]) => [name
 const interval = 6;
 const elapsed = (arrival) => (time + 3 * interval - arrival) % interval;
 let width, height, unit, jade, bg;
-let nodes, paths;
+let nodes, paths, careerPaths;
 let time = 2.04;
-let visible = false;
+const visible = new Set();
 let frame = 0;
 let last = 0;
 
 // Use rounded elbows, keeping the same radius and line weight on every aspect ratio.
-function route(start, end, points) {
-	const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+function route(start, end, points, secondary = false) {
 	const coords = points.map(([x, y]) => [x * width, y * height]);
+	return trace(start, end, coords, secondary);
+}
+function trace(start, end, coords, secondary = true) {
+	const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
 	let d = "M" + coords[0];
 	for (let i = 1; i < coords.length - 1; i++) {
 		const [x, y] = coords[i];
@@ -37,7 +43,7 @@ function route(start, end, points) {
 	}
 	d += " L" + coords.at(-1);
 	path.setAttribute("d", d);
-	return { start, end, path, line: new Path2D(d), length: path.getTotalLength() };
+	return { start, end, path, line: new Path2D(d), length: path.getTotalLength(), secondary };
 }
 
 // Positions are fractions of the hero. The third value is the signal's arrival in seconds.
@@ -53,7 +59,7 @@ function connect(from, to, ...via) {
 
 // The quieter outer routes carry signals around the text and back into the main flow.
 function branch(from, to, ...via) {
-	paths.push({ ...route(from[2], to[2], [from, ...via, to]), secondary: true });
+	paths.push(route(from[2], to[2], [from, ...via, to], true));
 }
 
 function desktop() {
@@ -89,7 +95,7 @@ function desktop() {
 	branch([1.03, 0.075, 6.9], send, [send[0], 0.075]);
 	branch(send, [1.03, 0.468, 10.4], [send[0], 0.468]);
 	branch(send, [0.944, 0.745, 12.6], [0.939, 0.39], [0.978, 0.39], [0.978, 0.745]);
-	branch(data, [0.405, 1.02, 10.7], [0.405, data[1]]);
+	servicesFlow(data, 0.405);
 	if (lowerGap > 50 * unit) {
 		const done = stage("check", 0.228, bottom, 10.2);
 		branch([0.022, 0.76, 5.9], done, [0.022, bottom]);
@@ -121,7 +127,10 @@ function mobile() {
 	branch([-0.04, 0.472, 5.8], spark);
 	branch(spark, [0.029, 0.906, 11.9], [spark[0], 0.504], [0.029, 0.504]);
 	branch(send, [1.04, 0.716, 10.9], [send[0], 0.716]);
-	connect(send, [-0.04, 0.906, 12], [send[0], 0.882], [0.56, 0.882], [0.56, 0.906]);
+	const splitBelow = [0.765, 0.882, 10.8];
+	connect(send, splitBelow, [send[0], 0.882]);
+	connect(splitBelow, [-0.04, 0.906, 12], [0.56, 0.882], [0.56, 0.906]);
+	servicesFlow(splitBelow, splitBelow[0]);
 }
 
 // Short landscape screens put the headline on one line. Route around its right edge.
@@ -134,22 +143,71 @@ function landscape() {
 	branch([0.292, -0.02, 1.4], split, [0.292, 0.09]);
 	branch([0.02, -0.03, 0.8], [0.19, 0.931, 5.8], [0.02, 0.931]);
 	branch(send, [1.03, 0.813, 11.7], [0.944, 0.813]);
-	branch(spark, [0.53, 1.03, 8.6], [0.53, 0.5]);
+	servicesFlow(spark, 0.53);
 	connect(split, spark);
 	connect(send, [1.03, send[1], 9.6]);
 	connect(spark, [1.03, 0.66, 9.8], [0.749, spark[1]], [0.749, 0.66]);
 	connect(spark, [-0.03, 0.931, 12], [spark[0], 0.851], [0.19, 0.851], [0.19, 0.931]);
 }
 
-function resize() {
-	width = canvas.clientWidth;
-	height = canvas.clientHeight;
-	if (!width || !height) return;
-	const ratio = Math.min(devicePixelRatio, 2, 2400 / Math.max(width, height));
-	canvas.width = Math.round(width * ratio);
-	canvas.height = Math.round(height * ratio);
+// The canvas extends past the hero. Bend into the whitespace above the service artwork.
+function servicesFlow(source, x) {
+	const fromRight = x > 0.7;
+	const reach = (canvas.clientHeight - height) / height;
+	const turn = 1 - reach * 0.31;
+	const fork = [x, turn, 11.8];
+	const bend = fromRight ? 0.46 : 0.61;
+	const out = 1 + reach * 0.27;
+	const exit = width <= 900 ? 0.91 : 0.765;
+	if (source[0] === x) branch(source, fork);
+	else branch(source, fork, [x, source[1]]);
+	branch(fork, [exit, 1 + reach, 16.3], [bend, turn], [bend, out], [exit, out]);
+	if (fromRight) branch(fork, [1.03, 1, 14.4], [0.89, turn], [0.89, 1]);
+	else branch(fork, [-0.03, out, 14.4], [0.22, turn], [0.22, out]);
+}
+
+// Follow the final career marker even when text wraps, fonts load or the language changes.
+function contactFlow() {
+	const bounds = career.parentElement.getBoundingClientRect();
+	const item = lastStage.getBoundingClientRect();
+	const dot = getComputedStyle(lastStage, "::after");
+	const x = item.left - bounds.left + parseFloat(dot.left);
+	const seam = bounds.bottom - item.top - parseFloat(dot.top);
+	career.style.setProperty("--from-dot", seam + "px");
+	fit(careerCtx);
+	const compact = x < width * 0.2;
+	const reach = career.clientHeight - seam;
+	const turn = seam - reach * 0.34;
+	const fork = [width * (compact ? 0.46 : 0.55), turn];
+	const exit = width * (width <= 680 ? 0.9 : 0.66);
+	const out = seam + reach * 0.24;
+	careerPaths = [
+		trace(0.2, 2.45, [[x, 0], [x, turn], fork]),
+		trace(2.45, 5.65, [fork, [fork[0], out], [exit, out], [exit, career.clientHeight]]),
+		trace(2.45, 5.8, [fork, [width * 0.84, turn], [width * 0.84, seam - 4], [width + 16, seam - 4]]),
+	];
+	if (!compact) {
+		const y = turn - reach * 0.25;
+		careerPaths.push(trace(1.2, 5.4, [[x, y], [width * 0.27, y], [width * 0.27, out], [-16, out]]));
+	}
+}
+
+function fit(ctx) {
+	const { canvas } = ctx;
+	const w = canvas.clientWidth;
+	const h = canvas.clientHeight;
+	const ratio = Math.min(devicePixelRatio, 2, 2400 / Math.max(w, h));
+	canvas.width = Math.round(w * ratio);
+	canvas.height = Math.round(h * ratio);
 	ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 	ctx.lineCap = ctx.lineJoin = "round";
+}
+
+function resize() {
+	width = canvas.clientWidth;
+	height = canvas.parentElement.clientHeight;
+	if (!width || !height) return;
+	fit(ctx);
 	paths = [];
 	nodes = [];
 	const short = matchMedia("(orientation: landscape) and (max-height: 540px)").matches;
@@ -158,16 +216,17 @@ function resize() {
 	if (short) landscape();
 	else if (compact) mobile();
 	else desktop();
+	contactFlow();
 	palette();
 }
 
 function palette() {
 	jade = getComputedStyle(canvas).color;
 	bg = getComputedStyle(canvas).getPropertyValue("--bg").trim();
-	draw();
+	draw(true);
 }
 
-function signal({ path, line, length, start, end, secondary }) {
+function signal(ctx, { path, line, length, start, end, secondary }) {
 	ctx.strokeStyle = jade;
 	ctx.globalAlpha = secondary ? 0.115 : 0.19;
 	ctx.lineWidth = 1;
@@ -232,11 +291,17 @@ function node([icon, x, y, arrival]) {
 	ctx.restore();
 }
 
-function draw() {
+function draw(all = false) {
 	if (!paths) return;
-	ctx.clearRect(0, 0, width, height);
-	for (const path of paths) signal(path);
-	for (const item of nodes) node(item);
+	if (all || visible.has(canvas)) {
+		ctx.clearRect(0, 0, width, canvas.clientHeight);
+		for (const path of paths) signal(ctx, path);
+		for (const item of nodes) node(item);
+	}
+	if (all || visible.has(career)) {
+		careerCtx.clearRect(0, 0, width, career.clientHeight);
+		for (const path of careerPaths) signal(careerCtx, path);
+	}
 }
 
 function animate(now) {
@@ -250,21 +315,27 @@ function animate(now) {
 function syncMotion() {
 	cancelAnimationFrame(frame);
 	last = 0;
-	if (visible && !document.hidden && !motion.matches) frame = requestAnimationFrame(animate);
+	if (visible.size && !document.hidden && !motion.matches) frame = requestAnimationFrame(animate);
 }
 
 const observer = new ResizeObserver(resize);
 observer.observe(canvas);
 observer.observe(document.querySelector(".intro"));
 observer.observe(document.querySelector("#headline"));
-// Ignore the strip obscured by the sticky header when navigating to Services.
-new IntersectionObserver(
-	([entry]) => {
-		visible = entry.isIntersecting;
+observer.observe(career.parentElement);
+observer.observe(document.querySelector(".career-list"));
+const visibility = new IntersectionObserver(
+	(entries) => {
+		for (const entry of entries) {
+			if (entry.isIntersecting) visible.add(entry.target);
+			else visible.delete(entry.target);
+		}
 		syncMotion();
 	},
 	{ rootMargin: "-86px 0px 0px" },
-).observe(canvas);
+);
+visibility.observe(canvas);
+visibility.observe(career);
 motion.addEventListener("change", syncMotion);
 document.addEventListener("visibilitychange", syncMotion);
 document.addEventListener("portfolio:theme", palette);

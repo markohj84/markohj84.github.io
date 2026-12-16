@@ -1,8 +1,15 @@
 #experiencia {
+	position: relative;
+	isolation: isolate;
 	display: grid;
 	align-items: center;
 	background: var(--bg);
 	color: var(--fg);
+}
+#career-flow {
+	z-index: -1;
+	bottom: calc(-1 * var(--reach));
+	height: calc(var(--from-dot, 0px) + var(--reach));
 }
 .career {
 	width: min(100%, 1920px);

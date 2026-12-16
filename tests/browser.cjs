@@ -196,14 +196,28 @@ const server = http.createServer((req, res) => {
 					const next = document
 						.querySelector(".feature[data-active] .case-actions")
 						.getBoundingClientRect();
+					const spansBoundary = (canvasId, sectionId) => {
+						const canvas = document.getElementById(canvasId);
+						const section = document.getElementById(sectionId);
+						const edge = section.getBoundingClientRect().top;
+						const { top, bottom } = canvas.getBoundingClientRect();
+						return (
+							top < edge && bottom > edge &&
+							getComputedStyle(section).borderTopWidth === "0px" &&
+							getComputedStyle(canvas).pointerEvents === "none"
+						);
+					};
 					return {
 						width: document.documentElement.scrollWidth,
 						separated: next.top >= main.bottom,
 						nav: document.querySelector(".dock").getBoundingClientRect().right,
+						servicesFlow: spansBoundary("workflow", "servicios"),
+						contactFlow: spansBoundary("career-flow", "contacto"),
 					};
 				});
 				assert(
-					geometry.width <= width && geometry.nav <= width && geometry.separated,
+					geometry.width <= width && geometry.nav <= width && geometry.separated &&
+						geometry.servicesFlow && geometry.contactFlow,
 					JSON.stringify({ width, language, geometry }),
 				);
 			}

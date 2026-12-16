@@ -4,7 +4,6 @@
 	margin: auto;
 	display: flex;
 	flex-direction: column;
-	border-top: 1px solid var(--edge);
 	padding: 0 var(--pad) var(--section-end);
 	.artboard {
 		position: relative;
