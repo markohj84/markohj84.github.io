@@ -21,11 +21,17 @@
 	--cream-400: #9fa8a2;
 	--jade-400: #42e7bb;
 	--jade-900: #005348;
+	--amber-600: #e7ad67;
+	--blue-600: #78b4f4;
+	--lavender-400: #c1a2f6;
 	--bg: var(--ink-950);
 	--fg: var(--cream-50);
 	--soft: var(--cream-300);
 	--muted: var(--cream-400);
 	--jade: var(--jade-400);
+	--accent-brand: var(--amber-600);
+	--accent-product: var(--blue-600);
+	--accent-team: var(--lavender-400);
 	--edge: var(--ink-700);
 	--pale: var(--ink-800);
 	--panel: var(--ink-850);

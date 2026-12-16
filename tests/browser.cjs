@@ -233,6 +233,10 @@ const server = http.createServer((req, res) => {
 		await go("stack");
 		assert.equal(await selected(), "experiencia");
 		assert.equal(await p.locator("#stack li:visible").count(), 20);
+		const accents = await p.locator("#stack h3").evaluateAll((titles) =>
+			titles.map((title) => getComputedStyle(title).color),
+		);
+		assert.equal(new Set(accents).size, 4, "Each stack category has its own accent");
 		await click('[data-section="contacto"]');
 		await p.waitForFunction(() => document.getElementById("globe").width > 400);
 		await click("#copy-address");
@@ -312,8 +316,8 @@ const server = http.createServer((req, res) => {
 				await click("#" + language);
 				assert.match(await state("#career-title"), language === "en" ? /journey/ : /profesional/);
 				assert.deepEqual(
-					await p.locator("#stack h3 [data-l]:visible").allTextContents(),
-					language === "en" ? ["Design", "Code", "Team", "AI & automation"] : ["Diseño", "Código", "Equipo", "IA y automatización"],
+					(await p.locator("#stack h3").allInnerTexts()).map((title) => title.trim().toLowerCase()),
+					language === "en" ? ["design", "code", "team", "ai & automation"] : ["diseño", "código", "equipo", "ia y automatización"],
 				);
 				assert.equal((await state(".visit-studio")).trim(), language === "en" ? "Visit 3dev" : "Visitar 3dev");
 				const geometry = await p.evaluate(() => {

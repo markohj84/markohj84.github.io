@@ -41,21 +41,25 @@ const services = [
 ];
 const stack = [
 	{
+		category: "design",
 		label: { es: "Diseño", en: "Design" },
 		icon: "M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5",
 		items: ["Figma", "Adobe XD", "Photoshop", "Illustrator", "Maze · Hotjar"],
 	},
 	{
+		category: "code",
 		label: { es: "Código", en: "Code" },
 		icon: "m7 7-5 5 5 5m10-10 5 5-5 5M14 3l-4 18",
 		items: ["HTML5", "CSS3", "JavaScript", "Bootstrap", "WordPress"],
 	},
 	{
+		category: "team",
 		label: { es: "Equipo", en: "Team" },
 		icon: "M9 2h6v6H9zM2 16h6v6H2zm14 0h6v6h-6zM12 8v4m-7 4v-4h14v4",
 		items: ["Git · GitLab", "Sourcetree", "Jira", "Slack", "Design Thinking"],
 	},
 	{
+		category: "ai",
 		label: { es: "IA y automatización", en: "AI & automation" },
 		icon: "M10 4Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 4ZM19 2v6m-3-3h6",
 		items: ["ChatGPT · Gemini", "Claude API · Claude Code", "Antigravity · Stitch", "n8n · Make", "WhatsApp Cloud API"],
@@ -143,10 +147,9 @@ const stack = [
 			<h2 id="stack-title"><T es="Mi stack" en="My stack" /><em>.</em></h2>
 		</div>
 		{
-			stack.map(({ label, icon, items }, index) => (
-				<div class="stack-group">
+			stack.map(({ category, label, icon, items }) => (
+				<div class="stack-group" data-category={category}>
 					<h3>
-						<span aria-hidden="true">{"ABCD"[index]} /</span>
 						<T {...label} />
 						<svg aria-hidden="true" viewBox="0 0 24 24"><path d={icon} /></svg>
 					</h3>

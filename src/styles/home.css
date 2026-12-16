@@ -214,19 +214,31 @@ em {
 .stack-intro {
 	grid-column: 1 / -1;
 }
+.stack-group[data-category="design"] {
+	--stack-accent: var(--accent-brand);
+}
+.stack-group[data-category="code"] {
+	--stack-accent: var(--accent-product);
+}
+.stack-group[data-category="team"] {
+	--stack-accent: var(--accent-team);
+}
+.stack-group[data-category="ai"] {
+	--stack-accent: var(--jade);
+}
 .stack-group {
 	padding: clamp(18px, 1.6vw, 34px);
-	background: var(--panel);
+	background: color-mix(in srgb, var(--stack-accent) 4%, var(--panel));
 	border: 1px solid var(--edge);
-	border-top: 2px solid var(--jade);
+	border-top: 2px solid var(--stack-accent);
 	border-radius: 8px;
 }
 .stack-group h3 {
 	display: flex;
 	align-items: center;
 	gap: 0.6em;
-	color: var(--jade);
-	font: var(--medium) clamp(12px, 0.93vw, 16px)/1.5 var(--mono);
+	color: var(--stack-accent);
+	font: var(--medium) clamp(13px, 1vw, 16px)/1.5 var(--mono);
 	text-transform: uppercase;
 	letter-spacing: 0.035em;
 }
@@ -244,7 +256,7 @@ em {
 	line-height: 1.4;
 }
 .stack-group li::marker {
-	color: var(--jade);
+	color: var(--stack-accent);
 	font-size: 0.85em;
 }
 @media (max-width: 1150px) {
