@@ -34,3 +34,20 @@ test("CV and primary contact options", () => {
 	])
 		assert(html.includes(link));
 });
+
+test("case navigation follows the project index and returns to the corresponding slide", () => {
+	const index = html.match(/<dialog[^>]*id="lista"[^>]*>([\s\S]*?)<\/dialog>/)[1];
+	const links = (s) => [...s.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+	const ordered = links(index);
+	assert.deepEqual([...new Set(ordered)].sort(), cases.map((slug) => "/caso/" + slug + "/").sort());
+	assert.equal(ordered.length, cases.length);
+
+	for (const [i, url] of ordered.entries()) {
+		const page = readFileSync("dist" + url + "index.html", "utf8");
+		const [back, prev, next] = links(page.split("data-casebar")[1]);
+		assert.equal(prev, ordered.at(i - 1), url + " previous");
+		assert.equal(next, ordered[(i + 1) % ordered.length], url + " next");
+		const slide = html.split('data-slide="' + back.slice(2) + '"')[1]?.split("data-slide=")[0];
+		if (back !== "/#proyectos") assert(slide?.includes('href="' + url + '"'), url + " return slide");
+	}
+});

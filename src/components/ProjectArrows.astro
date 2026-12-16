@@ -1,0 +1,41 @@
+---
+import T from "./Bilingual.astro";
+const { gallery = false, media = false } = Astro.props;
+const subject = media ? ["Imagen", "image"] : gallery ? ["Página", "page"] : ["Proyecto", "project"];
+---
+
+<div class="project-arrows">
+	{[-1, 1].map((step) => (
+		<button type="button" data-step={step} id={media ? (step < 0 ? "mh-prev" : "mh-next") : undefined}>
+			<span class="sr">
+				<T es={subject[0] + (step < 0 ? " anterior" : " siguiente")} en={(step < 0 ? "Previous " : "Next ") + subject[1]} />
+			</span>
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg>
+		</button>
+	))}
+</div>
+
+<style>
+	.project-arrows {
+		display: flex;
+		align-items: center;
+		gap: clamp(7px, 1vw, 10px);
+	}
+	.project-arrows button {
+		width: 44px;
+		height: 44px;
+		border: 1px solid var(--arrow-border, var(--edge));
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		transition: background 160ms, color 160ms;
+	}
+	.project-arrows button:first-child svg {
+		transform: rotate(180deg);
+	}
+	.project-arrows button:is(:hover, :focus-visible) {
+		background: var(--arrow-fill, var(--jade));
+		color: var(--arrow-icon, var(--bg));
+		outline-color: var(--arrow-fill, var(--jade));
+	}
+</style>

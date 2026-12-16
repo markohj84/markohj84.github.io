@@ -1,6 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { cases } from "../../data/cases";
+import CaseMedia from "../../components/CaseMedia.astro";
+import { projectCases as cases } from "../../data/projects";
 
 export function getStaticPaths() {
 	return cases.map((c, i) => ({
@@ -19,13 +20,10 @@ const { c, i, prev, next } = Astro.props;
 const pad = (n: number) => String(n).padStart(2, "0");
 const strip = (s: string) => s.replace(/^Caso de estudio: |^Case study: /, "");
 const imgs = c.imgs?.length ? c.imgs : c.img ? [c.img] : [];
-const multi = imgs.length > 1;
 
 const btn =
 	"display:inline-flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:13px 18px;color:var(--tx2);font:600 12px/1 'Space Grotesk',sans-serif;letter-spacing:.08em;cursor:pointer";
 const meta = "font:500 12px/1.35 var(--mono);letter-spacing:.13em;color:var(--tx3)";
-const round =
-	"pointer-events:auto;width:46px;height:46px;display:grid;place-items:center;background:var(--navbg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--navline);border-radius:50%;color:var(--navtx);font:600 16px/1 'JetBrains Mono',monospace;cursor:pointer";
 ---
 
 <Layout
@@ -35,14 +33,14 @@ const round =
 >
 	<div style="animation:mhup .4s ease both">
 		<div data-casebar style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:30px">
-			<a href="/#proyectos" class="hv-soft" style={`${btn};padding:13px 20px`}>
+			<a href={`/#${c.anchor}`} class="hv-soft" style={`${btn};padding:13px 20px`}>
 				← <span data-l="es">VOLVER<span data-short> AL PORTAFOLIO</span></span><span data-l="en">BACK<span data-short> TO PORTFOLIO</span></span>
 			</a>
 			<div style="display:flex;align-items:center;gap:10px">
 				<span style="font:500 11px/1 'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--tx3)">{pad(i + 1)} / {pad(cases.length)}</span>
 				<div style="display:flex;gap:6px">
-					<a href={`/caso/${prev.slug}`} title={strip(prev.title.es)} class="hv-bb" style={btn}>← <span data-short><span data-l="es">ANTERIOR</span><span data-l="en">PREV</span></span></a>
-					<a href={`/caso/${next.slug}`} title={strip(next.title.es)} class="hv-bb" style={btn}><span data-short><span data-l="es">SIGUIENTE</span><span data-l="en">NEXT</span></span> →</a>
+					<a href={`/caso/${prev.slug}/`} aria-label={`Anterior / Previous · ${strip(prev.title.es)}`} title={strip(prev.title.es)} class="hv-bb" style={btn}>← <span data-short><span data-l="es">ANTERIOR</span><span data-l="en">PREV</span></span></a>
+					<a href={`/caso/${next.slug}/`} aria-label={`Siguiente / Next · ${strip(next.title.es)}`} title={strip(next.title.es)} class="hv-bb" style={btn}><span data-short><span data-l="es">SIGUIENTE</span><span data-l="en">NEXT</span></span> →</a>
 				</div>
 			</div>
 		</div>
@@ -71,37 +69,7 @@ const round =
 			</div>
 		</div>
 
-		{imgs.length > 0 && (
-			<div data-reveal style="margin-top:20px">
-				<div style="position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:repeating-linear-gradient(135deg,var(--ph) 0 10px,transparent 10px 20px)">
-					<img id="mh-hero" src={imgs[0]} referrerpolicy="no-referrer" alt={strip(c.title.es)} style="width:100%;display:block" />
-					{multi && (
-						<>
-							<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 16px;pointer-events:none">
-								<button id="mh-prev" aria-label="Anterior" class="hv-fill" style={round}>←</button>
-								<button id="mh-next" aria-label="Siguiente" class="hv-fill" style={round}>→</button>
-							</div>
-							<div id="mh-count" style="position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:var(--navbg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--navline);border-radius:999px;padding:8px 14px;font:500 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--navtx)">
-								{pad(1)} / {pad(imgs.length)}
-							</div>
-						</>
-					)}
-				</div>
-				{multi && (
-					<div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
-						{imgs.map((src, n) => (
-							<button
-								data-thumb={n}
-								aria-label={`Imagen ${n + 1}`}
-								style={`width:100px;height:66px;border-radius:12px;overflow:hidden;cursor:pointer;flex:none;padding:0;background:none;border:2px solid ${n === 0 ? "var(--blue)" : "var(--line)"}`}
-							>
-								<img src={src} referrerpolicy="no-referrer" alt="" loading="lazy" style={`width:100%;height:100%;object-fit:cover;display:block;opacity:${n === 0 ? 1 : 0.55}`} />
-							</button>
-						))}
-					</div>
-				)}
-			</div>
-		)}
+		{imgs.length > 0 && <CaseMedia images={imgs} title={strip(c.title.es)} />}
 
 		<div data-reveal data-r="2" style="display:grid;grid-template-columns:1.2fr 1fr;gap:28px;margin-top:32px">
 			<div data-pad style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:40px">
@@ -176,11 +144,11 @@ const round =
 		</div>
 
 		<div data-reveal data-r="2" style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:32px">
-			<a href={`/caso/${prev.slug}`} data-pad class="hv-b" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:34px;display:block">
+			<a href={`/caso/${prev.slug}/`} data-pad class="hv-b" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:34px;display:block">
 				<div style={meta}>← <span data-l="es">PROYECTO ANTERIOR</span><span data-l="en">PREVIOUS PROJECT</span></div>
 				<div style="font:600 22px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.02em;margin-top:14px"><span data-l="es">{strip(prev.title.es)}</span><span data-l="en">{strip(prev.title.en)}</span></div>
 			</a>
-			<a href={`/caso/${next.slug}`} data-pad class="hv-b" data-nextcard style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:34px;text-align:right;display:block">
+			<a href={`/caso/${next.slug}/`} data-pad class="hv-b" data-nextcard style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:34px;text-align:right;display:block">
 				<div style={meta}><span data-l="es">SIGUIENTE PROYECTO</span><span data-l="en">NEXT PROJECT</span> →</div>
 				<div style="font:600 22px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.02em;margin-top:14px"><span data-l="es">{strip(next.title.es)}</span><span data-l="en">{strip(next.title.en)}</span></div>
 			</a>
@@ -198,33 +166,3 @@ const round =
 		</div>
 	</div>
 </Layout>
-
-{multi && (
-	<script is:inline define:vars={{ imgs }}>
-		(() => {
-			const hero = document.getElementById("mh-hero");
-			const count = document.getElementById("mh-count");
-			const thumbs = [...document.querySelectorAll("[data-thumb]")];
-			const pad = (n) => String(n).padStart(2, "0");
-			let idx = 0;
-
-			const show = (n) => {
-				idx = (n + imgs.length) % imgs.length;
-				hero.src = imgs[idx];
-				count.textContent = `${pad(idx + 1)} / ${pad(imgs.length)}`;
-				thumbs.forEach((t, k) => {
-					t.style.borderColor = k === idx ? "var(--blue)" : "var(--line)";
-					t.firstElementChild.style.opacity = k === idx ? 1 : 0.55;
-				});
-			};
-
-			document.getElementById("mh-prev").addEventListener("click", () => show(idx - 1));
-			document.getElementById("mh-next").addEventListener("click", () => show(idx + 1));
-			thumbs.forEach((t, k) => t.addEventListener("click", () => show(k)));
-			document.addEventListener("keydown", (e) => {
-				if (e.key === "ArrowLeft") show(idx - 1);
-				if (e.key === "ArrowRight") show(idx + 1);
-			});
-		})();
-	</script>
-)}

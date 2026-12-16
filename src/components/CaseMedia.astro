@@ -1,0 +1,147 @@
+---
+import T from "./Bilingual.astro";
+import ProjectArrows from "./ProjectArrows.astro";
+
+interface Props {
+	images: string[];
+	title: string;
+}
+const { images, title } = Astro.props;
+const multiple = images.length > 1;
+const pad = (n: number) => String(n).padStart(2, "0");
+---
+
+<div class="case-media" data-reveal>
+	<div class:list={["case-image", { multiple }]}>
+		<img id="mh-hero" src={images[0]} alt={title} />
+	</div>
+	{multiple && (
+		<div class="case-tools">
+			<div class="case-strip">
+				{images.map((src, i) => (
+					<button type="button" data-thumb={i} aria-pressed={i === 0 ? "true" : "false"}>
+						<span class="sr"><T es={`Imagen ${i + 1}`} en={`Image ${i + 1}`} /></span>
+						<img src={src} loading="lazy" alt="" />
+					</button>
+				))}
+			</div>
+			<span id="mh-count" role="status" aria-atomic="true">{pad(1)} / {pad(images.length)}</span>
+			<ProjectArrows media />
+		</div>
+	)}
+</div>
+
+<script>
+	import { bindSwipe } from "../scripts/project-swipe.js";
+	const gallery = document.querySelector<HTMLElement>(".case-media");
+	if (gallery?.querySelector(".case-tools")) {
+		const hero = gallery.querySelector<HTMLImageElement>("#mh-hero")!;
+		const count = gallery.querySelector("#mh-count")!;
+		const buttons = [...gallery.querySelectorAll<HTMLButtonElement>("[data-thumb]")];
+		const strip = gallery.querySelector<HTMLElement>(".case-strip")!;
+		const pad = (n: number) => String(n).padStart(2, "0");
+		let index = 0;
+
+		function show(next: number) {
+			index = (next + buttons.length) % buttons.length;
+			const current = buttons[index];
+			hero.src = current.querySelector("img")!.src;
+			count.textContent = pad(index + 1) + " / " + pad(buttons.length);
+			buttons.forEach((btn) => btn.setAttribute("aria-pressed", String(btn === current)));
+			strip.scrollLeft = current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2;
+		}
+
+		gallery.querySelectorAll<HTMLButtonElement>("[data-step]").forEach((btn) => {
+			btn.onclick = () => show(index + Number(btn.dataset.step));
+		});
+		buttons.forEach((btn, i) => btn.onclick = () => show(i));
+		gallery.onkeydown = (event) => {
+			if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+			if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+			event.preventDefault();
+			show(index + (event.key === "ArrowLeft" ? -1 : 1));
+			if (buttons.includes(document.activeElement as HTMLButtonElement))
+				buttons[index].focus({ preventScroll: true });
+		};
+		bindSwipe(hero, (step: number) => show(index + step));
+	}
+</script>
+
+<style>
+	.case-media {
+		width: min(100%, 960px, 96svh);
+		margin: clamp(32px, 4vw, 60px) auto;
+	}
+	.case-image img {
+		display: block;
+		width: 100%;
+		max-height: 64svh;
+		object-fit: contain;
+		border-radius: 8px;
+	}
+	.multiple {
+		aspect-ratio: 3 / 2;
+		background: var(--panel);
+		border-radius: 8px;
+	}
+	.multiple img {
+		height: 100%;
+		touch-action: pan-y pinch-zoom;
+	}
+	.case-tools,
+	.case-strip {
+		display: flex;
+		align-items: center;
+		gap: clamp(12px, 2vw, 24px);
+	}
+	.case-tools {
+		margin-top: 16px;
+	}
+	.case-strip {
+		position: relative;
+		gap: 8px;
+		margin-right: auto;
+		overflow-x: auto;
+		padding: 4px;
+		scrollbar-width: thin;
+		scrollbar-color: var(--edge) transparent;
+	}
+	.case-strip button {
+		width: clamp(62px, 7vw, 86px);
+		flex: none;
+		border: 2px solid transparent;
+		border-radius: 6px;
+		opacity: 0.62;
+	}
+	.case-strip button[aria-pressed="true"],
+	.case-strip button:is(:hover, :focus-visible) {
+		border-color: var(--jade);
+		opacity: 1;
+		outline-offset: 1px;
+	}
+	.case-strip img {
+		display: block;
+		width: 100%;
+		height: clamp(42px, 4.8vw, 56px);
+		object-fit: cover;
+		border-radius: 4px;
+	}
+	#mh-count {
+		font: 13px var(--mono);
+		color: var(--muted);
+		white-space: nowrap;
+	}
+	@media (max-width: 560px) {
+		.case-tools {
+			display: grid;
+			grid-template-columns: 1fr auto;
+			margin-top: 10px;
+			gap: 6px;
+		}
+		.case-strip {
+			grid-column: 1 / -1;
+			max-width: 100%;
+			margin-inline: auto;
+		}
+	}
+</style>
