@@ -153,15 +153,16 @@ function landscape() {
 // The canvas extends past the hero. Bend into the whitespace above the service artwork.
 function servicesFlow(source, x) {
 	const fromRight = x > 0.7;
-	const reach = (canvas.clientHeight - height) / height;
+	const gap = parseFloat(getComputedStyle(document.querySelector("#servicios")).marginTop) / height;
+	const reach = (canvas.clientHeight - height) / height - gap;
 	const turn = 1 - reach * 0.31;
 	const fork = [x, turn, 11.8];
 	const bend = fromRight ? 0.46 : 0.61;
-	const out = 1 + reach * 0.27;
+	const out = 1 + gap + reach * 0.27;
 	const exit = width <= 900 ? 0.91 : 0.765;
 	if (source[0] === x) branch(source, fork);
 	else branch(source, fork, [x, source[1]]);
-	branch(fork, [exit, 1 + reach, 16.3], [bend, turn], [bend, out], [exit, out]);
+	branch(fork, [exit, 1 + gap + reach, 16.3], [bend, turn], [bend, out], [exit, out]);
 	if (fromRight) branch(fork, [1.03, 1, 14.4], [0.89, turn], [0.89, 1]);
 	else branch(fork, [-0.03, out, 14.4], [0.22, turn], [0.22, out]);
 }
@@ -176,11 +177,12 @@ function contactFlow() {
 	career.style.setProperty("--from-dot", seam + "px");
 	fit(careerCtx);
 	const compact = x < width * 0.2;
-	const reach = career.clientHeight - seam;
+	const gap = parseFloat(getComputedStyle(document.querySelector("#contacto")).marginTop);
+	const reach = career.clientHeight - seam - gap;
 	const turn = seam - reach * 0.34;
 	const fork = [width * (compact ? 0.46 : 0.55), turn];
 	const exit = width * (width <= 680 ? 0.9 : 0.66);
-	const out = seam + reach * 0.24;
+	const out = seam + gap + reach * 0.24;
 	careerPaths = [
 		trace(0.2, 2.45, [[x, 0], [x, turn], fork]),
 		trace(2.45, 5.65, [fork, [fork[0], out], [exit, out], [exit, career.clientHeight]]),

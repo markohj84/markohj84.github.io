@@ -78,7 +78,22 @@ const server = http.createServer((req, res) => {
 			);
 		const initialPositions = await linkPositions(p);
 		assert.equal(await p.locator("#headline").evaluate((el) => getComputedStyle(el).fontWeight), "500");
+		const plateOpacity = () => p.locator(".service-layers .plane").evaluateAll((planes) =>
+			planes.map((plane) => Number(getComputedStyle(plane).opacity)),
+		);
+		await p.locator(".service-layers").evaluate((svg) => {
+			const { top, height } = svg.getBoundingClientRect();
+			const dockTop = document.querySelector(".dock").getBoundingClientRect().top;
+			scrollBy({ top: top + height / 2 - dockTop, behavior: "instant" });
+		});
+		assert.deepEqual(await plateOpacity(), [1, 1, 1], "Reduced motion shows the complete illustration");
 		await p.emulateMedia({ reducedMotion: "no-preference" });
+		await p.waitForFunction(() => Number(getComputedStyle(document.querySelector(".service-layers .automation")).opacity) < 1);
+		const [automation, code, design] = await plateOpacity();
+		assert(design > code && code > automation, "Plates should unfold from top to bottom");
+		await go("servicios");
+		assert.deepEqual(await plateOpacity(), [1, 1, 1]);
+		await go("top");
 		await click('[data-section="contacto"]');
 		const selected = () => p.locator(".dock [aria-current]").getAttribute("data-section");
 		await p.waitForFunction(() => document.querySelector("#proyectos").getBoundingClientRect().top < innerHeight / 2);
@@ -205,6 +220,7 @@ const server = http.createServer((req, res) => {
 						const edge = section.getBoundingClientRect().top;
 						const { top, bottom } = canvas.getBoundingClientRect();
 						return (
+							edge - section.previousElementSibling.getBoundingClientRect().bottom >= 35 &&
 							top < edge && bottom > edge &&
 							getComputedStyle(section).borderTopWidth === "0px" &&
 							getComputedStyle(canvas).pointerEvents === "none"

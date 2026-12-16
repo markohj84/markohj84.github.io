@@ -1,94 +1,135 @@
 ---
-/* Each plane uses the same 360 × 212 coordinate system, with 140 units of vertical separation. */
-const ports = [[52, 158], [570, 169], [215, 277]];
+/* All three plates share the same projection. The pins sit on their three visible corners. */
+const corners = [[54, 154], [601.2, 157.96], [226.8, 274.96]];
+const codeLines = [
+	[42, 102, 33, 51], [58, 118, 44, 75], [74, 134, 29, 42],
+	[74, 150, 60, 35], [58, 166, 25, 50], [42, 182, 15, 0],
+];
 ---
 
-<svg class="service-layers" viewBox="0 0 622 606" aria-hidden="true" focusable="false">
+<svg class="service-layers" viewBox="0 0 656 626" aria-hidden="true" focusable="false">
 	<defs>
-		<linearGradient id="service-surface" x1=".15" y1="0" x2=".6" y2="1">
-			<stop stop-color="var(--panel)" />
-			<stop offset=".5" stop-color="var(--bg)" />
-			<stop offset="1" stop-color="var(--pale)" />
+		<linearGradient id="plate-face" x1="0" y1="1" x2=".9" y2=".1">
+			<stop stop-color="var(--pale)" />
+			<stop offset=".38" stop-color="var(--panel)" />
+			<stop offset=".72" stop-color="var(--bg)" />
+			<stop offset="1" stop-color="var(--panel)" />
 		</linearGradient>
-		<linearGradient id="service-edge">
-			<stop stop-color="var(--jade)" stop-opacity=".25" />
-			<stop offset=".31" stop-color="var(--jade)" />
-			<stop offset=".74" stop-color="var(--jade)" stop-opacity=".18" />
-			<stop offset="1" stop-color="var(--jade)" stop-opacity=".78" />
+		<linearGradient id="plate-rim">
+			<stop stop-color="currentColor" stop-opacity=".23" />
+			<stop offset=".25" stop-color="currentColor" stop-opacity=".9" />
+			<stop offset=".58" stop-color="currentColor" stop-opacity=".25" />
+			<stop offset=".91" stop-color="currentColor" />
+			<stop offset="1" stop-color="currentColor" stop-opacity=".42" />
 		</linearGradient>
-		<radialGradient id="service-light">
-			<stop stop-color="var(--jade)" stop-opacity=".16" />
-			<stop offset="1" stop-color="var(--jade)" stop-opacity="0" />
+		<linearGradient id="plate-shine" x1="0" y1=".2" x2="1" y2=".55">
+			<stop stop-color="currentColor" stop-opacity="0" />
+			<stop offset=".44" stop-color="currentColor" stop-opacity=".025" />
+			<stop offset=".45" stop-color="currentColor" stop-opacity=".08" />
+			<stop offset=".76" stop-color="currentColor" stop-opacity="0" />
+		</linearGradient>
+		<radialGradient id="plate-halo">
+			<stop stop-color="currentColor" stop-opacity=".13" />
+			<stop offset="1" stop-color="currentColor" stop-opacity="0" />
 		</radialGradient>
-		<pattern id="service-grid" width="16" height="16" patternUnits="userSpaceOnUse">
-			<circle cx="8" cy="8" r="1.15" fill="var(--jade)" opacity=".25" />
+		<pattern id="plate-dots" width="12" height="12" patternUnits="userSpaceOnUse">
+			<circle cx="6" cy="6" r=".9" fill="currentColor" opacity=".32" />
 		</pattern>
-		<g id="service-sheet">
-			<rect y="9" width="360" height="212" rx="12" fill="url(#service-edge)" />
-			<rect width="360" height="212" rx="12" fill="url(#service-surface)" stroke="url(#service-edge)" stroke-width="2" />
-			<rect x="8" y="8" width="344" height="196" rx="7" stroke="currentColor" opacity=".18" />
+		<g id="plate">
+			<rect x="-4" y="5" width="360" height="216" rx="13" fill="var(--panel)" stroke="url(#plate-rim)" stroke-width="1.4" />
+			<path d="M-3 204Q-3 220 13 220H342Q356 220 356 206" stroke="url(#plate-rim)" stroke-width="3" opacity=".5" />
+			<rect width="360" height="216" rx="13" stroke="url(#plate-rim)" stroke-width="1.7" fill="url(#plate-face)" />
+			<rect x="6" y="6" width="348" height="204" rx="9" fill="url(#plate-shine)" stroke="currentColor" stroke-opacity=".13" />
 		</g>
-		<g id="service-joint">
-			<circle r="4.2" fill="var(--bg)" stroke="var(--jade)" stroke-width="1.6" />
-			<circle r="1.85" fill="var(--jade)" />
+		<g id="pin">
+			<circle r="3.5" fill="var(--bg)" stroke="currentColor" stroke-width="1.3" />
+			<circle r="1.25" fill="currentColor" />
+		</g>
+		<g id="handle">
+			<rect x="-4" y="-4" width="8" height="8" fill="var(--bg)" stroke="currentColor" stroke-width="2" />
 		</g>
 	</defs>
 
-	<ellipse cx="310" cy="314" rx="311" ry="292" fill="url(#service-light)" />
-	<path d="M20 282 398 166 611 321 230 441Z M20 426 398 310 611 465 230 585Z" fill="url(#service-grid)" />
+	<ellipse cx="331" cy="326" rx="323" ry="301" fill="url(#plate-halo)" />
+	<g transform="matrix(1.04 -.325 .8 .56 54 466)">
+		<rect x="-26" y="-32" width="412" height="280" fill="url(#plate-dots)" opacity=".64" />
+		<rect x="-15" y="-19" width="390" height="254" rx="21" stroke="currentColor" stroke-dasharray="2 8" opacity=".32" />
+	</g>
+	<g class="guides">
+		{corners.map(([x, y]) =>
+			<path d={`M${x} ${y}v312`} stroke="currentColor" stroke-width="1" stroke-dasharray="2 6" opacity=".45" />
+		)}
+	</g>
+
 	<g class="plane automation">
-		<g transform="matrix(.985 -.30 .77 .56 52 438)">
-			<use href="#service-sheet" />
-			<g fill="none" stroke="currentColor" stroke-width="2.5">
-				<path d="M43 143H100Q114 143 114 129V113Q114 99 128 99H192Q205 99 205 113V129Q205 143 219 143H273" />
-				<path d="M85 143Q99 143 99 157V163Q99 177 113 177H205Q220 177 220 162V157Q220 143 235 143" />
-				<rect x="24" y="123" width="40" height="40" rx="7" fill="var(--pale)" />
-				<path d="M46 130 34 145H43L42 156 54 140H46Z" fill="currentColor" />
-				<path d="M160 77 182 99 160 121 138 99Z" fill="var(--panel)" />
-				<circle cx="160" cy="99" r="5" fill="currentColor" />
-				{[138,160,182].map(x => <circle cx={x} cy="177" r="5" fill="currentColor" />)}
-				<path d="M278 110H321Q332 110 332 121V151Q332 162 321 162H299L278 179V162Q267 162 267 151V121Q267 110 278 110Z" fill="var(--pale)" />
-				{[286,299,312].map(x => <circle cx={x} cy="136" r="3" fill="currentColor" />)}
+		<g class="surface">
+			<g transform="matrix(1.04 -.325 .8 .56 54 466)">
+				<use href="#plate" />
+				<rect x="18" y="18" width="324" height="180" fill="url(#plate-dots)" opacity=".56" />
+				<g stroke="currentColor" stroke-width="1.8">
+					<path d="M67 138H101Q112 138 112 127V104Q112 93 123 93H164M207 93H244Q255 93 255 104V127Q255 138 266 138H287" />
+					<path d="M92 138Q103 138 103 149V160Q103 171 114 171H245Q255 171 255 160V149Q255 138 266 138" opacity=".65" />
+					<rect x="26" y="117" width="42" height="42" rx="10" fill="var(--panel)" />
+					<path d="M50 124 36 140H46L43 152 58 135H48Z" fill="currentColor" />
+					<rect x="162" y="69" width="48" height="48" rx="11" fill="var(--pale)" />
+					<path d="M185 78Q185 92 199 93Q185 94 185 108Q184 94 171 93Q184 92 185 78Z" fill="currentColor" />
+					<path d="M199 78v7m-3.5-3.5h7" />
+					<rect x="285" y="117" width="46" height="42" rx="10" fill="var(--panel)" />
+					<path d="M298 129h20v14h-11l-6 5v-5h-3zM303 136h10" />
+					{[160,182,204].map(x => <circle cx={x} cy="171" r="4" fill="var(--panel)" />)}
+				</g>
+				<circle cx="130" cy="93" r="9" fill="url(#plate-halo)" />
+				<circle cx="130" cy="93" r="3" fill="var(--fg)" />
 			</g>
+			{corners.map(([x,y]) => <use href="#pin" x={x} y={y + 312} />)}
 		</g>
 	</g>
+
 	<g class="plane frontend">
-		<g transform="matrix(.985 -.30 .77 .56 52 298)">
-			<use href="#service-sheet" />
-			<g fill="none" stroke-linecap="round">
-				<path d="M45 87H88M45 107H65M72 127H121M104 147H158M72 167H91M45 187H55" stroke="currentColor" stroke-width="6" />
-				<path d="M103 87H139M81 107H152M136 127H181M171 147H199M104 167H143" stroke="var(--fg)" stroke-width="5" opacity=".77" />
-				<path d="M252 103 223 132 252 161M293 103 322 132 293 161M282 87 263 177" stroke="currentColor" stroke-width="9" />
+		<g class="surface">
+			<g transform="matrix(1.04 -.325 .8 .56 54 310)">
+				<use href="#plate" />
+				<path d="M29 94v97M206 88v104" stroke="currentColor" opacity=".35" />
+				{codeLines.map(([x,y,w,tail]) =>
+					<g stroke-width="3.3">
+						<path d={`M${x} ${y}h${w}`} stroke="currentColor" />
+						{tail > 0 && <path d={`M${x + w + 11} ${y}h${tail}`} stroke="var(--fg)" opacity=".64" />}
+					</g>
+				)}
+				<path d="M66 176v12" stroke="var(--fg)" stroke-width="2" />
+				<g stroke="currentColor" stroke-width="4.5">
+					<path d="M251 111 227 135 251 159M298 111 322 135 298 159M286 96 264 175" />
+				</g>
+				<path d="M224 184h101M224 88h101" stroke="currentColor" opacity=".3" stroke-dasharray="1 5" />
 			</g>
+			{corners.map(([x,y]) => <use href="#pin" x={x} y={y + 156} />)}
 		</g>
 	</g>
+
 	<g class="plane design-plane">
-		<g transform="matrix(.985 -.30 .77 .56 52 158)">
-			<use href="#service-sheet" />
-			<g stroke="currentColor" fill="none">
-				<path d="M9 41H350M91 41V204" opacity=".5" stroke-width="1.6" />
-				{[28,42,56].map(cx => <circle cx={cx} cy="25" r="3.6" fill="currentColor" />)}
-				<path d="M264 24H293M308 24H331" stroke-width="4" stroke-linecap="round" />
-				<rect x="21" y="63" width="57" height="19" rx="4" fill="currentColor" opacity=".25" />
-				<path d="M30 73H62M30 101H67M30 124H57M30 147H69M30 170H52" stroke="var(--fg)" stroke-width="4" opacity=".79" stroke-linecap="round" />
-				<path d="M114 65H187M114 81H156" stroke="var(--fg)" stroke-width="6" stroke-linecap="round" />
-				<rect x="114" y="104" width="111" height="74" rx="4" fill="var(--pale)" />
-				<path d="M124 159 148 133 162 146 184 119 214 154" stroke-width="3" />
-				<circle cx="134" cy="122" r="5" fill="currentColor" />
-				<path d="M252 153V124M270 153V96M288 153V109M306 153V75" stroke-width="10" />
-				<path d="M246 173H316" opacity=".7" stroke-width="3" />
+		<g class="surface">
+			<g transform="matrix(1.04 -.325 .8 .56 54 154)">
+				<use href="#plate" />
+				<path d="M7 37H353M77 37V210M298 37V210" stroke="currentColor" opacity=".38" />
+				{[23,35,47].map((cx,i) => <circle cx={cx} cy="22" r="3.2" fill="currentColor" opacity={1 - i * 0.28} />)}
+				<path d="M144 22h72M315 22h18" stroke="var(--soft)" stroke-width="2.6" opacity=".75" />
+				<rect x="78" y="38" width="219" height="171" fill="url(#plate-dots)" opacity=".82" />
+				<rect x="19" y="55" width="45" height="17" rx="4" fill="currentColor" opacity=".17" />
+				<g stroke-width="2" stroke="currentColor">
+					<path d="M27 64h27M27 87h18M27 99h25M27 111h15" />
+					<path d="M28 144h24v24H28zM34 138h24v24" opacity=".66" />
+				</g>
+				{[0,1,2,3].map((index) => <rect x="313" y={60 + index * 31} width="18" height="18" rx="4" fill="currentColor" opacity={1 - index * .23} />)}
+				<path d="M106 165H266V73H106Z" stroke="currentColor" stroke-dasharray="3 5" opacity=".52" />
+				<path d="M106 165 127 57M266 73 242 185" stroke="var(--soft)" stroke-width="1.25" />
+				<path d="M106 165C127 57 242 185 266 73" stroke="currentColor" stroke-width="3.5" />
+				{[[106,165],[266,73]].map(([x,y]) => <use href="#handle" x={x} y={y} />)}
+				{[[127,57],[242,185]].map(([cx,cy]) => <circle cx={cx} cy={cy} r="4" fill="var(--panel)" stroke="var(--fg)" stroke-width="1.6" />)}
 			</g>
-			{[[114,104],[225,104],[114,178],[225,178]].map(([x,y]) =>
-				<rect x={x-4} y={y-4} width="8" height="8" stroke="currentColor" stroke-width="1.6" fill="var(--bg)" />)}
-			<path d="M186 136 228 159 211 163 221 182 211 187 201 169 190 182Z" fill="var(--fg)" stroke="var(--bg)" stroke-width="2.5" />
+			<path d="M340 155 350 187 356 176 367 190 373 185 362 172 374 170Z" fill="var(--fg)" stroke="var(--bg)" stroke-width="2" />
+			{corners.map(([x,y]) => <use href="#pin" x={x} y={y} />)}
 		</g>
 	</g>
-	{ports.map(([x,y]) =>
-		<g transform={`translate(${x} ${y})`}>
-			<path d="M0 0V280" stroke="currentColor" stroke-dasharray="3 6" opacity="0.6" />
-			{[0,140,280].map(dy => <use href="#service-joint" y={dy} />)}
-		</g>
-	)}
 </svg>
 
 <style>
@@ -97,14 +138,24 @@ const ports = [[52, 158], [570, 169], [215, 277]];
 		height: auto;
 		color: var(--jade);
 		stroke: none;
-		pointer-events: none;
 	}
-	.plane {
-		transition: filter 220ms ease;
+	@media (prefers-reduced-motion: no-preference) {
+		.surface {
+			transition: transform 260ms var(--ease-out), filter 260ms ease;
+		}
+		:global(.services-grid:has(li:nth-child(1):focus-within)) .design-plane .surface,
+		:global(.services-grid:has(li:nth-child(2):focus-within)) .frontend .surface,
+		:global(.services-grid:has(li:nth-child(3):focus-within)) .automation .surface {
+			transform: translateY(-7px);
+		}
 	}
-	:global(.services-grid:has(li:nth-child(1):is(:hover,:focus-within))) .design-plane,
-	:global(.services-grid:has(li:nth-child(2):is(:hover,:focus-within))) .frontend,
-	:global(.services-grid:has(li:nth-child(3):is(:hover,:focus-within))) .automation {
-		filter: drop-shadow(0 0 10px color-mix(in srgb, var(--jade), transparent 68%));
+	@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+		:global(.services-grid:has(li:nth-child(1):hover)) .design-plane .surface,
+		:global(.services-grid:has(li:nth-child(2):hover)) .frontend .surface,
+		:global(.services-grid:has(li:nth-child(3):hover)) .automation .surface,
+		.plane:hover .surface {
+			transform: translateY(-7px);
+			filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--jade), transparent 80%));
+		}
 	}
 </style>
