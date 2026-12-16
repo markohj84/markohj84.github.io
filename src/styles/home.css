@@ -68,7 +68,16 @@
 	mask-composite: intersect;
 }
 .portrait {
+	/* Keep the entire head inside the scene and fade below the folded arms. */
 	width: min(141cqw, 88cqh);
+	mask-image: linear-gradient(black 76%, rgb(0 0 0 / 35%) 87%, transparent 94%);
+}
+.portrait img {
+	display: block;
+	width: 100%;
+	height: auto;
+	mask-image: url("/assets/portfolio/marco-mask.svg");
+	mask-size: 100% 100%;
 }
 .hero h1 {
 	font-size: min(8.85vw, 15svh, 176px);
