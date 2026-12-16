@@ -114,28 +114,16 @@ svg {
 	stroke-linecap: round;
 }
 header,
-.top,
-.cluster,
-.end,
-.arrows,
-.inline,
-.pager,
 nav,
 .switch,
-.round,
 .download,
 .brand,
 .tools {
 	display: flex;
 	align-items: center;
 }
-header,
-.top,
-.end,
-.pager {
-	justify-content: space-between;
-}
 header {
+	justify-content: space-between;
 	border-bottom: 1px solid var(--edge);
 	height: clamp(65px, 7.6svh, 86px);
 	padding: 0 var(--pad);
@@ -155,7 +143,6 @@ header {
 	font: 15px var(--mono);
 }
 .switch,
-.round,
 nav,
 .theme {
 	border: 1px solid color-mix(in srgb, var(--fg) 38%, transparent);

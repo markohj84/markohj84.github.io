@@ -266,6 +266,12 @@
 	max-width: 33em;
 }
 
+body:has(#lista[open]) {
+	overflow: hidden;
+}
+#lista::backdrop {
+	background: #050806f5;
+}
 #lista {
 	width: min(555px, 92vw);
 	max-height: 83svh;

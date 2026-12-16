@@ -75,26 +75,37 @@ const server = http.createServer((req, res) => {
 		await click(".open-list");
 		assert.equal(await p.locator("#lista a").count(), 9);
 		await p.keyboard.press("Escape");
-		await click("#banorte .advance");
+		await click('.project-choices [href="#buholegal"]');
 		assert.match(p.url(), /#buholegal$/);
-		await click("#buholegal .advance");
-		await click("#ciudad-bienestar .advance");
-		await click("#galeria .gallery-bar a");
+		await p.keyboard.press("ArrowRight");
+		assert.match(p.url(), /#ciudad-bienestar$/);
+		await click(".feature[data-active] .to-gallery");
+		await click('.gallery [data-step="1"]');
 		assert.match(p.url(), /#galeria-2$/);
 		await click('[data-section="experiencia"]');
 		await p.waitForTimeout(120);
 		assert.equal(await p.locator("[aria-current=location]").getAttribute("data-section"), "experiencia");
-		await click("#stop0");
-		assert.match(await state("#name"), /Educación/);
-		await p.keyboard.press("ArrowRight");
-		assert.match(await state("#name"), /Banorte/);
-		await click("#photo");
-		assert(await p.locator("#viewer").isVisible());
-		await p.keyboard.press("ArrowRight");
-		assert.match(await state("#name"), /Buholegal/);
-		await p.keyboard.press("Escape");
-		await click("#stop4");
-		assert.match(await state("#name"), /Cholulas/);
+		assert.deepEqual(
+			await p
+				.locator(".career-list h3")
+				.allTextContents()
+				.then((names) => names.map((name) => name.trim())),
+			["3dev", "Grupo Móvil México", "Apps World", "Buholegal", "IEU"],
+		);
+		assert.deepEqual(
+			await p.locator(".career-list a").evaluateAll((links) => links.map((a) => a.getAttribute("href"))),
+			[
+				"https://3dev.mx/",
+				"/caso/ciudad-bienestar/",
+				"/caso/app-promociones-banorte/",
+				"/caso/buholegal/",
+			],
+		);
+		assert.match(await state(".career-intro p"), /asistentes de IA/);
+		assert(await p.locator(".career-art").isVisible());
+		await p.focus("#download");
+		await p.keyboard.press("Tab");
+		assert.equal(await p.locator(":focus").getAttribute("href"), "https://3dev.mx/");
 		let [dl] = await Promise.all([p.waitForEvent("download"), click("#download")]);
 		assert.equal(dl.suggestedFilename(), "CV_Marco_Hernandez.pdf");
 		await click('[data-section="contacto"]');
@@ -160,9 +171,12 @@ const server = http.createServer((req, res) => {
 			await p.setViewportSize({ width, height });
 			for (const language of ["en", "es"]) {
 				await click("#" + language);
+				assert.match(await state("#career-title"), language === "en" ? /journey/ : /profesional/);
 				const geometry = await p.evaluate(() => {
-					const main = document.querySelector("#banorte .pitch p").getBoundingClientRect();
-					const next = document.querySelector("#banorte .advance").getBoundingClientRect();
+					const main = document.querySelector(".feature[data-active] .pitch p").getBoundingClientRect();
+					const next = document
+						.querySelector(".feature[data-active] .case-actions")
+						.getBoundingClientRect();
 					return {
 						width: document.documentElement.scrollWidth,
 						separated: next.top >= main.bottom,
@@ -200,8 +214,15 @@ const server = http.createServer((req, res) => {
 		await mobile.locator("#reset").tap();
 		await mobile.locator('[data-section="experiencia"]').tap();
 		await mobile.waitForTimeout(180);
-		await swipe("#photo");
-		assert.match(await mobile.locator("#name").innerText(), /Cholulas/);
+		const last = await mobile.locator(".career-list li").last().boundingBox();
+		const dock = await mobile.locator(".dock").boundingBox();
+		assert(last.y + last.height < dock.y, "The dock covers the last career entry");
+		await mobile.locator('.career-list a[href="/caso/ciudad-bienestar/"]').tap();
+		await mobile.waitForURL("**/caso/ciudad-bienestar/");
+		await mobile.locator('[data-section="proyectos"]').tap();
+		await mobile.waitForURL("**/#proyectos");
+		await swipe(".feature[data-active] .feature-photo");
+		await mobile.waitForURL("**/#buholegal");
 		console.log("OK touch");
 		console.log("errors", errors);
 		assert.deepEqual(errors, []);
