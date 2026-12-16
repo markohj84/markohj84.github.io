@@ -32,8 +32,8 @@ const meta = "font:var(--medium) 12px/1.35 var(--mono);letter-spacing:.13em;colo
 >
 	<div style="animation:mhup .4s ease both">
 		<div data-casebar style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:30px">
-			<a href={`/casos/#${c.slug}`} class="hv-soft" style={`${btn};padding:13px 20px`}>
-				← <span data-l="es">VOLVER<span data-short> A CASOS</span></span><span data-l="en">BACK<span data-short> TO CASES</span></span>
+			<a href="/#proyectos" class="hv-soft" style={`${btn};padding:13px 20px`}>
+				← <span data-l="es">VOLVER<span data-short> A PROYECTOS</span></span><span data-l="en">BACK<span data-short> TO PROJECTS</span></span>
 			</a>
 			<div style="display:flex;align-items:center;gap:10px">
 				<span style="font:var(--medium) 11px/1 var(--mono);letter-spacing:.14em;color:var(--tx3)">{pad(i + 1)} / {pad(cases.length)}</span>
@@ -45,7 +45,7 @@ const meta = "font:var(--medium) 12px/1.35 var(--mono);letter-spacing:.13em;colo
 		</div>
 
 		<div data-pad style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:30px 32px;box-shadow:var(--shadow)">
-			<div style="font:var(--medium) 12px/1.35 var(--mono);letter-spacing:.14em;color:var(--blue)">{c.kicker}</div>
+			<div style="font:var(--medium) 12px/1.35 var(--mono);letter-spacing:.14em;color:var(--blue)">{pad(i + 1)} / {c.kicker}</div>
 			<h1 data-h1 style="font:var(--medium) 38px/1.06 var(--space);letter-spacing:-.055em;margin:14px 0 0;max-width:840px">
 				<span data-l="es">{c.title.es}</span><span data-l="en">{c.title.en}</span>
 			</h1>
@@ -160,7 +160,7 @@ const meta = "font:var(--medium) 12px/1.35 var(--mono);letter-spacing:.13em;colo
 			</div>
 			<div style="display:flex;gap:12px;flex-wrap:wrap">
 				<a class="hv-btn" href="https://wa.me/522223576770" target="_blank" rel="noopener" style="background:var(--blue);color:var(--onacc);border-radius:6px;padding:16px 24px;font:var(--medium) 13px/1 var(--mono);letter-spacing:.06em">WHATSAPP →</a>
-				<a class="hv-soft" href="/casos/" style="background:transparent;border:1px solid var(--line);border-radius:6px;padding:16px 24px;color:var(--tx2);font:var(--medium) 13px/1 var(--mono);letter-spacing:.06em"><span data-l="es">VER TODOS</span><span data-l="en">VIEW ALL</span></a>
+				<a class="hv-soft" href="/#proyectos" style="background:transparent;border:1px solid var(--line);border-radius:6px;padding:16px 24px;color:var(--tx2);font:var(--medium) 13px/1 var(--mono);letter-spacing:.06em"><span data-l="es">VOLVER A PROYECTOS</span><span data-l="en">BACK TO PROJECTS</span></a>
 			</div>
 		</div>
 	</div>

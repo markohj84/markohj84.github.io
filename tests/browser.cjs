@@ -123,6 +123,28 @@ const server = http.createServer((req, res) => {
 		assert.equal(await selected(), "contacto", "Intermediate sections must not flash during a jump");
 		await p.waitForFunction(() => document.querySelector("#contacto").getBoundingClientRect().top < 100);
 		await p.emulateMedia({ reducedMotion: "reduce" });
+		// Exercise the widget protocol without contacting the live chat in the test suite.
+		const widget = "https://quetzal.3dev.mx/widget";
+		const chat = p.locator("#quetzal");
+		const trigger = p.locator("#open-quetzal");
+		assert.equal(await trigger.getAttribute("href"), widget);
+		assert.equal(await chat.locator("iframe").getAttribute("src"), null);
+		await p.route(widget, (route) => route.fulfill({
+			contentType: "text/html",
+			body: `<button onclick="parent.postMessage('assistant:close', '*')">Close</button>`,
+		}));
+		await go("servicios");
+		await trigger.click();
+		await chat.waitFor({ state: "visible" });
+		const close = p.frameLocator("#quetzal iframe").getByRole("button");
+		await close.waitFor();
+		await close.click();
+		await chat.waitFor({ state: "hidden" });
+		await p.waitForSelector("#open-quetzal:focus");
+		await p.keyboard.press("Enter");
+		await chat.waitFor({ state: "visible" });
+		await p.keyboard.press("Escape");
+		await chat.waitFor({ state: "hidden" });
 		await go("top");
 		await p.waitForSelector('.dock [data-section="top"][aria-current]');
 		await click(".primary");
@@ -137,17 +159,13 @@ const server = http.createServer((req, res) => {
 		await p.keyboard.press("ArrowRight");
 		assert.match(p.url(), /#ciudad-bienestar$/);
 		await click(".all-cases");
-		await p.waitForURL("**/casos/");
-		assert.equal(await brand.locator(".pen").count(), 0, "The index keeps the wordmark static");
-		const cases = await p.locator(".case-index a").evaluateAll((links) => links.map((a) => a.pathname));
-		assert.equal(cases.length, 9);
-		await p.locator('.case-index a[href="/caso/landing-promociones-banorte/"]').focus();
+		await p.waitForURL("**/caso/app-promociones-banorte/");
+		assert.match(await state("[data-pad]"), /01 \/ UX\/UI/);
+		assert.equal(await brand.locator(".pen").count(), 0, "Case pages keep the wordmark static");
+		await p.locator("[data-casebar] a").last().focus();
 		await p.keyboard.press("Enter");
-		await p.waitForURL("**/caso/landing-promociones-banorte/");
+		await p.waitForURL("**/caso/buholegal/");
 		await click("[data-casebar] a");
-		await p.waitForURL("**/casos/#landing-promociones-banorte");
-		assert.equal(await p.locator(".case-index :target").getAttribute("href"), cases[7]);
-		await click(".back-projects");
 		await p.waitForURL("**/#proyectos");
 		await click('[data-section="experiencia"]');
 		await p.waitForTimeout(120);
@@ -202,8 +220,11 @@ const server = http.createServer((req, res) => {
 		assert.equal(await p.locator("html").evaluate((root) => getComputedStyle(root).colorScheme), "dark");
 		assert.equal(await p.locator("#theme").count(), 0);
 		await go("top");
-		console.log("OK links, nav, case index, timeline, PDF, clipboard, language, wordmark, globe");
-		assert.equal(new Set(cases).size, 9);
+		console.log("OK links, nav, case tour, timeline, PDF, clipboard, language, wordmark, globe");
+		const cases = fs.readdirSync("dist/caso", { withFileTypes: true })
+			.filter((entry) => entry.isDirectory())
+			.map((entry) => "/caso/" + entry.name + "/");
+		assert.equal(cases.length, 9);
 		for (let u of cases) {
 			await open(u);
 			assert(await p.locator("h1").isVisible());
@@ -317,12 +338,11 @@ const server = http.createServer((req, res) => {
 		const all = await mobile.locator(".all-cases").boundingBox();
 		assert(all.y + all.height < dock.y, "The dock covers the link to all cases");
 		await mobile.locator(".all-cases").tap();
-		await mobile.waitForURL("**/casos/");
-		assert.equal(await mobile.locator(".case-index a").count(), 9);
-		await mobile.locator(".case-index a").nth(1).tap();
+		await mobile.waitForURL("**/caso/app-promociones-banorte/");
+		await mobile.locator("[data-casebar] a").last().tap();
 		await mobile.waitForURL("**/caso/buholegal/");
 		await mobile.locator("[data-casebar] a").first().tap();
-		await mobile.waitForURL("**/casos/#buholegal");
+		await mobile.waitForURL("**/#proyectos");
 		console.log("OK touch");
 		console.log("errors", errors);
 		assert.deepEqual(errors, []);

@@ -44,7 +44,7 @@ export const features = [
 
 export const caseTitle = (title: string) => title.replace(/^Caso de estudio: |^Case study: /, "");
 
-// The index and previous/next links use the same order.
+// Start the project tour on Banorte and keep the three featured cases together.
 const order = [
 	...features.map(({ slug }) => slug),
 	"las-cholulas",
@@ -62,3 +62,5 @@ export const projectCases = [
 	}),
 	...cases.filter((c) => !order.includes(c.slug)),
 ];
+
+export const firstCaseUrl = "/caso/" + projectCases[0].slug + "/";

@@ -2,7 +2,7 @@
 import T from "./Bilingual.astro";
 import Arrow from "./Arrow.astro";
 import ProjectArrows from "./ProjectArrows.astro";
-import { features } from "../data/projects";
+import { features, firstCaseUrl } from "../data/projects";
 import "../styles/projects.css";
 
 const photo = (slug: string) => "/assets/portfolio/" + slug + ".webp";
@@ -42,7 +42,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 				</article>
 			))}
 		</div>
-		<a class="all-cases" href="/casos/"><T es="Ver todos" en="View all" /><Arrow /></a>
+		<a class="all-cases" href={firstCaseUrl}><T es="Ver todos" en="View all" /><Arrow /></a>
 		<span class="sr project-status" role="status" aria-atomic="true"></span>
 	</div>
 </section>

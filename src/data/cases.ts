@@ -26,7 +26,7 @@ export type Case = {
 export const cases: Case[] = [
   {
     slug: "ciudad-bienestar",
-    kicker: "01 / UX/UI · GOBIERNO",
+    kicker: "UX/UI · GOBIERNO",
     title: { es: "Caso de estudio: Ciudad Bienestar", en: "Case study: Ciudad Bienestar" },
     client: "Municipio de Benito Juárez, Cancún · Grupo Móvil México",
     role: { es: "Diseño UX/UI y mejora continua", en: "UX/UI design & continuous improvement" },
@@ -66,7 +66,7 @@ export const cases: Case[] = [
   },
   {
     slug: "las-cholulas",
-    kicker: "02 / PRODUCTO · IA",
+    kicker: "PRODUCTO · IA",
     title: { es: "Caso de estudio: Las Cholulas", en: "Case study: Las Cholulas" },
     client: "Las Cholulas · Ecosistema Digital Local · Cholula, Puebla",
     role: { es: "Producto, UX/UI y diseño del sistema", en: "Product, UX/UI & system design" },
@@ -109,7 +109,7 @@ export const cases: Case[] = [
   },
   {
     slug: "app-promociones-banorte",
-    kicker: "03 / UX/UI · BANCA",
+    kicker: "UX/UI · BANCA",
     title: { es: "Caso de estudio: App Promociones Banorte", en: "Case study: Promociones Banorte App" },
     client: "Grupo Financiero Banorte · Apps World",
     role: { es: "Diseño UI/UX e imagen gráfica", en: "UI/UX design & visual identity" },
@@ -144,7 +144,7 @@ export const cases: Case[] = [
   },
   {
     slug: "buholegal",
-    kicker: "04 / UX/UI · LEGALTECH",
+    kicker: "UX/UI · LEGALTECH",
     title: { es: "Caso de estudio: Buholegal", en: "Case study: Buholegal" },
     client: "Buholegal S. de R.L. de C.V.",
     role: { es: "Diseño web UI/UX y maquetación", en: "Web UI/UX design & front-end" },
@@ -179,7 +179,7 @@ export const cases: Case[] = [
   },
   {
     slug: "sistema-diseno-buholegal",
-    kicker: "05 / SISTEMA DE DISEÑO",
+    kicker: "SISTEMA DE DISEÑO",
     title: { es: "Sistema de Diseño Buholegal", en: "Buholegal Design System" },
     client: "Buholegal S. de R.L. de C.V.",
     role: { es: "Definición y documentación del sistema", en: "System definition & documentation" },
@@ -214,7 +214,7 @@ export const cases: Case[] = [
   },
   {
     slug: "mi-seleccion-banorte",
-    kicker: "06 / APP · PATROCINIO",
+    kicker: "APP · PATROCINIO",
     title: { es: "App Mi Selección Banorte", en: "Mi Selección Banorte App" },
     client: "Grupo Financiero Banorte · Apps World",
     role: { es: "Diseño UI y experiencia de marca", en: "UI design & brand experience" },
@@ -249,7 +249,7 @@ export const cases: Case[] = [
   },
   {
     slug: "landing-promociones-banorte",
-    kicker: "07 / WEB · CAPTACIÓN",
+    kicker: "WEB · CAPTACIÓN",
     title: { es: "Landing Page Promociones Banorte", en: "Promociones Banorte Landing Page" },
     client: "Grupo Financiero Banorte · Apps World",
     role: { es: "Diseño y maquetación web", en: "Web design & front-end" },
@@ -284,7 +284,7 @@ export const cases: Case[] = [
   },
   {
     slug: "propiedades-puebla",
-    kicker: "08 / WEB · INMOBILIARIA",
+    kicker: "WEB · INMOBILIARIA",
     title: { es: "Propiedades Puebla", en: "Propiedades Puebla" },
     client: "Proyecto freelance",
     role: { es: "Diseño web y desarrollo front-end", en: "Web design & front-end development" },
@@ -319,7 +319,7 @@ export const cases: Case[] = [
   },
   {
     slug: "material-publicitario-banorte",
-    kicker: "09 / DISEÑO GRÁFICO",
+    kicker: "DISEÑO GRÁFICO",
     title: { es: "Material Publicitario Banorte", en: "Banorte Promotional Material" },
     client: "Grupo Financiero Banorte · Apps World",
     role: { es: "Dirección gráfica y producción de piezas", en: "Graphic direction & asset production" },

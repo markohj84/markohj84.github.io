@@ -1,0 +1,122 @@
+---
+import T from "./Bilingual.astro";
+import Arrow from "./Arrow.astro";
+
+const widget = "https://quetzal.3dev.mx/widget";
+---
+
+<a id="open-quetzal" href={widget} target="_blank" rel="noopener noreferrer">
+	Quetzal <Arrow />
+</a>
+<dialog id="quetzal" aria-label="Quetzal">
+	<div class="chat">
+		<div class="panel">
+			<span class="loading" aria-hidden="true"><T es="Abriendo Quetzal…" en="Opening Quetzal…" /></span>
+			<iframe hidden title="Quetzal · 3dev" referrerpolicy="no-referrer"></iframe>
+		</div>
+		<form method="dialog">
+			<a href={widget} target="_blank" rel="noopener noreferrer">
+				<T es="Abrir en otra pestaña" en="Open in new tab" /><Arrow />
+			</a>
+			<button type="submit" autofocus><T es="Cerrar" en="Close" /></button>
+		</form>
+	</div>
+</dialog>
+
+<script>
+	const trigger = document.querySelector<HTMLAnchorElement>("#open-quetzal")!;
+	const dialog = document.querySelector<HTMLDialogElement>("#quetzal")!;
+	const frame = dialog.querySelector("iframe")!;
+
+	if (typeof dialog.showModal === "function") {
+		trigger.setAttribute("aria-haspopup", "dialog");
+		trigger.setAttribute("aria-controls", dialog.id);
+		trigger.addEventListener("click", (event) => {
+			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+			event.preventDefault();
+			dialog.showModal();
+			// Only connect on demand. Keep the conversation when the user reopens the chat.
+			if (!frame.hasAttribute("src")) {
+				// Let the widget initialize without pulling focus into its message field.
+				frame.addEventListener("load", () => { frame.hidden = false; }, { once: true });
+				frame.src = trigger.href;
+			}
+		});
+		dialog.addEventListener("click", (event) => {
+			if (event.target === dialog) dialog.close();
+		});
+		dialog.addEventListener("close", () => trigger.focus({ preventScroll: true }));
+		window.addEventListener("message", (event) => {
+			if (event.source !== frame.contentWindow || event.origin !== trigger.origin) return;
+			if (event.data === "assistant:close") dialog.close();
+		});
+	}
+</script>
+
+<style>
+	:global(html:has(#quetzal[open])) {
+		overflow: hidden;
+	}
+	dialog {
+		width: min(424px, 94vw);
+		height: min(680px, 90dvh);
+		max-height: none;
+		max-width: none;
+		padding: 0;
+		border: 1px solid var(--edge);
+		border-radius: 12px;
+		background: var(--panel);
+		color: var(--fg);
+		overflow: hidden;
+		box-shadow: 0 24px 80px color-mix(in srgb, var(--bg) 65%, transparent);
+	}
+	dialog::backdrop {
+		background: color-mix(in srgb, var(--bg) 72%, transparent);
+		backdrop-filter: blur(5px);
+	}
+	.chat {
+		display: grid;
+		grid-template-rows: minmax(0, 1fr) auto;
+		height: 100%;
+	}
+	.panel {
+		display: grid;
+		place-items: center;
+		position: relative;
+	}
+	.loading, form {
+		font: 400 13px/1.4 var(--mono);
+		color: var(--soft);
+	}
+	iframe {
+		position: absolute;
+		inset: 0;
+		height: 100%;
+		width: 100%;
+		border: none;
+	}
+	form {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 4px 16px max(4px, env(safe-area-inset-bottom));
+		background: var(--bg);
+	}
+	form a, form button {
+		min-height: 44px;
+	}
+	form a {
+		color: var(--jade);
+	}
+	form button {
+		padding-inline: 8px;
+	}
+	@media (max-width: 540px) {
+		dialog {
+			width: 100%;
+			height: min(90dvh, 760px);
+			margin: auto auto 0;
+			border-radius: 12px 12px 0 0;
+		}
+	}
+</style>
