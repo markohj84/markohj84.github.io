@@ -19,13 +19,15 @@
 }
 #particles {
 	position: absolute;
-	width: 112%;
-	height: 94%;
-	top: 1%;
-	left: -6%;
-	color: var(--jade);
-	opacity: 0.88;
-	mask-image: linear-gradient(black 68%, transparent 97%);
+	width: 144%;
+	height: 100%;
+	top: 0;
+	left: -22%;
+	pointer-events: none;
+	color: color-mix(in srgb, var(--jade), var(--fg) 34%);
+	mask-image: linear-gradient(to right, transparent, black 10%),
+		linear-gradient(transparent, black 6%, black 74%, transparent 95%);
+	mask-composite: intersect;
 }
 .portrait {
 	/* Keep the entire head inside the scene and fade below the folded arms. */
@@ -223,8 +225,8 @@ em {
 		height: min(89vw, 42svh);
 	}
 	#particles {
-		width: 132%;
-		left: -16%;
+		width: 140%;
+		left: -20%;
 	}
 	.portrait {
 		width: min(151cqw, 96cqh);
