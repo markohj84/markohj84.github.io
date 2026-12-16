@@ -2,35 +2,32 @@ import { bindSwipe } from "./project-swipe.js";
 
 function setupProjects(block) {
 	const track = block.querySelector(".project-slides");
-	const groups = [...track.children];
-	if (groups.length < 2) return;
+	const slides = [...track.children];
+	if (slides.length < 2) return;
 	const count = block.querySelector(".project-count span");
 	const status = block.querySelector(".project-status");
 	let current = 0;
 
 	function select(index, userAction = true) {
-		const focused = [...groups[current].children].indexOf(document.activeElement);
-		current = (index + groups.length) % groups.length;
-		const active = groups[current];
-		groups.forEach((group) => {
-			group.toggleAttribute("data-active", group === active);
-			group.inert = group !== active;
-		});
-		count.textContent = active.dataset.range;
+		const focused = document.activeElement === slides[current];
+		current = (index + slides.length) % slides.length;
+		const active = slides[current];
+		for (const slide of slides) {
+			slide.toggleAttribute("data-active", slide === active);
+			slide.inert = slide !== active;
+		}
+		count.textContent = String(current + 1).padStart(2, "0");
+		if (focused) active.focus({ preventScroll: true });
 		if (!userAction) return;
 
-		// Keep the same column under keyboard focus and avoid one history entry per swipe.
-		history.replaceState(history.state, "", "#" + active.firstElementChild.dataset.project);
-		if (focused >= 0) (active.children[focused] ?? active.firstElementChild).focus({ preventScroll: true });
-		const titles = [...active.querySelectorAll("h3")].map((title) => title.innerText);
-		status.textContent = count.parentElement.innerText + " · " + titles.join(", ");
+		// Keep Back useful without creating a history entry for every swipe.
+		history.replaceState(history.state, "", "#" + active.dataset.project);
+		status.textContent = count.parentElement.innerText + " · " + active.querySelector("h3").innerText;
 	}
 
 	function fromHash() {
 		const id = location.hash.slice(1);
-		const index = id === "proyectos" ? 0 : groups.findIndex((group) =>
-			[...group.children].some((card) => card.dataset.project === id),
-		);
+		const index = id === "proyectos" ? 0 : slides.findIndex((slide) => slide.dataset.project === id);
 		if (index >= 0) select(index, false);
 	}
 	fromHash();

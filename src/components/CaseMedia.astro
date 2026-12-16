@@ -1,4 +1,6 @@
 ---
+import { readFile } from "node:fs/promises";
+import { imageMetadata } from "astro/assets/utils";
 import T from "./Bilingual.astro";
 import ProjectArrows from "./ProjectArrows.astro";
 
@@ -8,12 +10,16 @@ interface Props {
 }
 const { images, title } = Astro.props;
 const multiple = images.length > 1;
+const sizes = await Promise.all(images.map(async (src) => {
+	const { width, height } = await imageMetadata(await readFile("public" + src), src);
+	return { width, height };
+}));
 const pad = (n: number) => String(n).padStart(2, "0");
 ---
 
 <div class="case-media" data-reveal>
 	<div class:list={["case-image", { multiple }]}>
-		<img id="mh-hero" src={images[0]} alt={title} />
+		<img id="mh-hero" src={images[0]} {...sizes[0]} alt={title} />
 	</div>
 	{multiple && (
 		<div class="case-tools">
@@ -21,7 +27,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 				{images.map((src, i) => (
 					<button type="button" data-thumb={i} aria-pressed={i === 0 ? "true" : "false"}>
 						<span class="sr"><T es={`Imagen ${i + 1}`} en={`Image ${i + 1}`} /></span>
-						<img src={src} loading="lazy" alt="" />
+						<img src={src} {...sizes[i]} loading="lazy" alt="" />
 					</button>
 				))}
 			</div>
@@ -45,7 +51,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
 		function show(next: number) {
 			index = (next + buttons.length) % buttons.length;
 			const current = buttons[index];
-			hero.src = current.querySelector("img")!.src;
+			const image = current.querySelector("img")!;
+			hero.width = Number(image.getAttribute("width"));
+			hero.height = Number(image.getAttribute("height"));
+			hero.src = image.src;
 			count.textContent = pad(index + 1) + " / " + pad(buttons.length);
 			buttons.forEach((btn) => btn.setAttribute("aria-pressed", String(btn === current)));
 			strip.scrollLeft = current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2;
@@ -69,23 +78,20 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 <style>
 	.case-media {
-		width: min(100%, 960px, 96svh);
-		margin: clamp(32px, 4vw, 60px) auto;
+		margin-top: 20px;
+	}
+	.case-image {
+		border: 1px solid var(--line);
+		border-radius: 8px;
+		overflow: hidden;
+		background: var(--panel);
 	}
 	.case-image img {
 		display: block;
 		width: 100%;
-		max-height: 64svh;
-		object-fit: contain;
-		border-radius: 8px;
-	}
-	.multiple {
-		aspect-ratio: 3 / 2;
-		background: var(--panel);
-		border-radius: 8px;
+		height: auto;
 	}
 	.multiple img {
-		height: 100%;
 		touch-action: pan-y pinch-zoom;
 	}
 	.case-tools,
@@ -107,7 +113,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 		scrollbar-color: var(--edge) transparent;
 	}
 	.case-strip button {
-		width: clamp(62px, 7vw, 86px);
+		width: 100px;
 		flex: none;
 		border: 2px solid transparent;
 		border-radius: 6px;
@@ -122,7 +128,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 	.case-strip img {
 		display: block;
 		width: 100%;
-		height: clamp(42px, 4.8vw, 56px);
+		height: 62px;
 		object-fit: cover;
 		border-radius: 4px;
 	}

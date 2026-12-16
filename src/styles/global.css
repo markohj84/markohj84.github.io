@@ -262,7 +262,12 @@ button:focus-visible {
 .case-page {
 	max-width: 1320px;
 	margin: auto;
-	padding: var(--section-start) var(--pad) max(135px, var(--section-end));
+	padding: var(--section-start) 26px max(135px, var(--section-end));
+}
+@media (max-width: 380px) {
+	.case-page {
+		padding-inline: 14px;
+	}
 }
 .case-page a:hover,
 .hv-soft:hover {

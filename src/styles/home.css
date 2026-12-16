@@ -205,14 +205,17 @@ em {
 #stack {
 	position: relative;
 	display: grid;
-	grid-template-columns: 1.06fr repeat(3, 1fr);
+	grid-template-columns: repeat(4, minmax(0, 1fr));
 	gap: clamp(16px, 1.6vw, 32px);
 	max-width: 1920px;
 	margin: var(--dark-gap) auto 0;
 	padding: var(--section-start) var(--pad);
 }
+.stack-intro {
+	grid-column: 1 / -1;
+}
 .stack-group {
-	padding: clamp(20px, 2vw, 38px);
+	padding: clamp(18px, 1.6vw, 34px);
 	background: var(--panel);
 	border: 1px solid var(--edge);
 	border-top: 2px solid var(--jade);
@@ -223,9 +226,9 @@ em {
 	align-items: center;
 	gap: 0.6em;
 	color: var(--jade);
-	font: var(--medium) var(--label-size)/1.5 var(--mono);
+	font: var(--medium) clamp(12px, 0.93vw, 16px)/1.5 var(--mono);
 	text-transform: uppercase;
-	letter-spacing: 0.06em;
+	letter-spacing: 0.035em;
 }
 .stack-group svg {
 	width: 1.6em;
@@ -244,19 +247,16 @@ em {
 	color: var(--jade);
 	font-size: 0.85em;
 }
-@media (max-width: 1000px) {
+@media (max-width: 1150px) {
 	#stack {
-		grid-template-columns: repeat(3, 1fr);
-	}
-	.stack-intro {
-		grid-column: 1 / -1;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 }
-@media (max-width: 720px) {
+@media (max-width: 640px) {
 	#stack {
 		grid-template-columns: 1fr;
 	}
-	.stack-group ul {
+	.stack-group:not(:last-child) ul {
 		grid-template-columns: repeat(2, 1fr);
 		gap: 0.45em 1.5em;
 		margin-top: 0.9em;

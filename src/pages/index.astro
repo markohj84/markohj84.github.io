@@ -55,6 +55,11 @@ const stack = [
 		icon: "M9 2h6v6H9zM2 16h6v6H2zm14 0h6v6h-6zM12 8v4m-7 4v-4h14v4",
 		items: ["Git · GitLab", "Sourcetree", "Jira", "Slack", "Design Thinking"],
 	},
+	{
+		label: { es: "IA y automatización", en: "AI & automation" },
+		icon: "M10 4Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 4ZM19 2v6m-3-3h6",
+		items: ["ChatGPT · Gemini", "Claude API · Claude Code", "Antigravity · Stitch", "n8n · Make", "WhatsApp Cloud API"],
+	},
 ];
 ---
 
@@ -141,7 +146,7 @@ const stack = [
 			stack.map(({ label, icon, items }, index) => (
 				<div class="stack-group">
 					<h3>
-						<span aria-hidden="true">{"ABC"[index]} /</span>
+						<span aria-hidden="true">{"ABCD"[index]} /</span>
 						<T {...label} />
 						<svg aria-hidden="true" viewBox="0 0 24 24"><path d={icon} /></svg>
 					</h3>

@@ -5,13 +5,7 @@ import ProjectArrows from "./ProjectArrows.astro";
 import { previews, firstCaseUrl } from "../data/projects";
 import "../styles/projects.css";
 
-const size = 3;
 const pad = (n: number) => String(n).padStart(2, "0");
-const groups = Array.from({ length: Math.ceil(previews.length / size) }, (_, i) => {
-	const start = i * size;
-	const items = previews.slice(start, start + size);
-	return { items, range: pad(start + 1) + "–" + pad(start + items.length) };
-});
 ---
 
 <section id="proyectos" aria-labelledby="projects-title">
@@ -19,29 +13,31 @@ const groups = Array.from({ length: Math.ceil(previews.length / size) }, (_, i) 
 		{previews.map((item) => <span class="project-target" id={item.id} aria-hidden="true" />)}
 		<div class="project-heading">
 			<h2 id="projects-title">/ <T es="proyectos" en="projects" /></h2>
-			{groups.length > 1 && (
+			{previews.length > 1 && (
 				<>
-					<span class="project-count" aria-hidden="true"><span>{groups[0].range}</span> / {pad(previews.length)}</span>
+					<span class="project-count" aria-hidden="true"><span>01</span> / {pad(previews.length)}</span>
 					<ProjectArrows />
 				</>
 			)}
 		</div>
 		<div class="project-slides">
-			{groups.map(({ items, range }, i) => (
-				<div class="project-group" data-range={range} data-active={i === 0 ? "" : undefined}>
-					{items.map((p) => (
-						<a class="feature" data-project={p.id} href={"/caso/" + p.slug + "/"} aria-labelledby={"title-" + p.id}>
-							<div class="feature-photo">
-								<img loading="lazy" src={p.image} alt="" width="890" height="825" />
-							</div>
-							<div class="pitch">
-								<div class="category"><T {...p.area} /><span class="period">{p.period}</span></div>
-								<h3 id={"title-" + p.id}><T {...p.title} /><Arrow /></h3>
-								{p.summary && <p><T {...p.summary} /></p>}
-							</div>
-						</a>
-					))}
-				</div>
+			{previews.map((p, i) => (
+				<a
+					class="feature"
+					data-project={p.id}
+					data-active={i === 0 ? "" : undefined}
+					href={"/caso/" + p.slug + "/"}
+					aria-labelledby={"title-" + p.id}
+				>
+					<div class="feature-photo">
+						<img loading="lazy" src={p.image} alt="" />
+					</div>
+					<div class="pitch">
+						<div class="category"><T {...p.area} /><span class="period">{p.period}</span></div>
+						<h3 id={"title-" + p.id}><T {...p.title} /><Arrow /></h3>
+						{p.summary && <p><T {...p.summary} /></p>}
+					</div>
+				</a>
 			))}
 		</div>
 		<a class="all-cases" href={firstCaseUrl}><T es="Ver todos" en="View all" /><Arrow /></a>

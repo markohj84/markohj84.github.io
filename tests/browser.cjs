@@ -166,28 +166,30 @@ const server = http.createServer((req, res) => {
 		const visibleProjects = () => p.locator(".feature:visible").evaluateAll((links) =>
 			links.map((link) => link.dataset.project),
 		);
-		const firstGroup = ["banorte", "buholegal", "ciudad-bienestar"];
-		assert.deepEqual(await visibleProjects(), firstGroup);
+		const sequence = await p.locator(".feature").evaluateAll((slides) => slides.map((s) => s.dataset.project));
+		assert.deepEqual(await visibleProjects(), ["banorte"]);
 		const startY = await p.evaluate(() => scrollY);
 		await click('#proyectos [data-step="1"]');
-		assert.deepEqual(await visibleProjects(), ["las-cholulas", "sistema-diseno-buholegal", "mi-seleccion-banorte"]);
-		assert.match(await state(".project-count"), /04–06 \/ 09/);
-		await p.locator('[data-project="sistema-diseno-buholegal"]').focus();
-		await p.keyboard.press("ArrowRight");
-		assert.deepEqual(await visibleProjects(), ["propiedades-puebla", "landing-promociones-banorte", "material-publicitario-banorte"]);
-		assert.equal(await p.locator(":focus").getAttribute("data-project"), "landing-promociones-banorte");
-		await p.keyboard.press("ArrowRight");
-		assert.deepEqual(await visibleProjects(), firstGroup);
+		assert.deepEqual(await visibleProjects(), ["buholegal"]);
+		assert.equal(await state(".project-count"), "02 / 09");
+		await p.locator('[data-project="buholegal"]').focus();
+		for (const id of [...sequence.slice(2), sequence[0]]) {
+			await p.keyboard.press("ArrowRight");
+			assert.deepEqual(await visibleProjects(), [id]);
+			assert.equal(await p.locator(":focus").getAttribute("data-project"), id);
+			assert.equal(new URL(p.url()).hash, "#" + id);
+		}
 		assert.equal(await p.evaluate(() => scrollY), startY);
 		await click('#proyectos [data-step="-1"]');
-		assert.match(p.url(), /#propiedades-puebla$/);
+		assert.match(p.url(), /#material-publicitario-banorte$/);
 		await p.reload();
-		assert.match(await state(".project-count"), /07–09 \/ 09/);
+		assert.equal(await state(".project-count"), "09 / 09");
 		await click('[data-section="proyectos"]');
 		await p.waitForSelector('[data-project="banorte"]:visible');
 		await click('.services [href="#ciudad-bienestar"]');
 		await p.waitForURL("**/#ciudad-bienestar");
-		assert.deepEqual(await visibleProjects(), firstGroup);
+		await p.waitForSelector('[data-project="ciudad-bienestar"]:visible');
+		assert.deepEqual(await visibleProjects(), ["ciudad-bienestar"]);
 		await click(".all-cases");
 		await p.waitForURL("**/caso/app-promociones-banorte/");
 		assert.match(await state("[data-pad]"), /01 \/ UX\/UI/);
@@ -226,7 +228,7 @@ const server = http.createServer((req, res) => {
 		assert.equal(dl.suggestedFilename(), "CV_Marco_Hernandez.pdf");
 		await go("stack");
 		assert.equal(await selected(), "experiencia");
-		assert.equal(await p.locator("#stack li:visible").count(), 15);
+		assert.equal(await p.locator("#stack li:visible").count(), 20);
 		await click('[data-section="contacto"]');
 		await p.waitForFunction(() => document.getElementById("globe").width > 400);
 		await click("#copy-address");
@@ -261,20 +263,30 @@ const server = http.createServer((req, res) => {
 		for (let u of cases) {
 			await open(u);
 			assert(await p.locator("h1").isVisible());
-			assert(await p.locator("#mh-hero").evaluate((el) => el.naturalWidth > 0));
+			const image = p.locator("#mh-hero");
+			assert(await image.evaluate((el) => el.naturalWidth >= 1266));
 			for (let [width, height] of [
 				[320, 640],
 				[390, 844],
+				[1280, 720],
 				[1440, 900],
 			]) {
 				await p.setViewportSize({ width, height });
 				const sz = await p.evaluate(() => document.documentElement.scrollWidth);
 				assert(sz <= width, u + " at " + width);
+				const box = await image.boundingBox();
+				assert.equal(box.width, Math.min(1320, width) - (width <= 380 ? 30 : 54), u);
+				const ratio = await image.evaluate((el) => el.naturalHeight / el.naturalWidth);
+				assert(Math.abs(box.height - box.width * ratio) < 1, u + " aspect ratio");
 			}
-			if (u.includes("ciudad-bienestar")) {
-				let prev = await p.locator("#mh-hero").getAttribute("src");
+			if (await p.locator("#mh-next").count()) {
+				const prev = await image.evaluate((el) => el.src);
 				await click("#mh-next");
-				assert.notEqual(prev, await p.locator("#mh-hero").getAttribute("src"));
+				assert.notEqual(prev, await image.evaluate((el) => el.src));
+				await image.evaluate((el) => el.decode());
+				assert(await image.evaluate((el) => Math.abs(el.height - el.width * el.naturalHeight / el.naturalWidth) < 1));
+				await p.keyboard.press("ArrowLeft");
+				assert.equal(await image.evaluate((el) => el.src), prev);
 			}
 		}
 		console.log("tested 9 routes");
@@ -297,8 +309,9 @@ const server = http.createServer((req, res) => {
 				assert.match(await state("#career-title"), language === "en" ? /journey/ : /profesional/);
 				assert.deepEqual(
 					await p.locator("#stack h3 [data-l]:visible").allTextContents(),
-					language === "en" ? ["Design", "Code", "Team"] : ["Diseño", "Código", "Equipo"],
+					language === "en" ? ["Design", "Code", "Team", "AI & automation"] : ["Diseño", "Código", "Equipo", "IA y automatización"],
 				);
+				assert.equal((await state(".visit-studio")).trim(), language === "en" ? "Visit 3dev" : "Visitar 3dev");
 				const geometry = await p.evaluate(() => {
 					const intro = document.querySelector(".intro p");
 					const lineHeight = parseFloat(getComputedStyle(intro).lineHeight);
@@ -374,12 +387,12 @@ const server = http.createServer((req, res) => {
 		await mobile.locator('[data-section="proyectos"]').tap();
 		await mobile.waitForURL("**/#proyectos");
 		await swipe(".project-slides");
-		await mobile.waitForURL("**/#las-cholulas");
-		assert.equal(await mobile.locator(".feature:visible").count(), 3);
-		await mobile.locator('[data-project="mi-seleccion-banorte"]').tap();
-		await mobile.waitForURL("**/caso/mi-seleccion-banorte/");
+		await mobile.waitForURL("**/#buholegal");
+		assert.equal(await mobile.locator(".feature:visible").count(), 1);
+		await mobile.locator('[data-project="buholegal"]').tap();
+		await mobile.waitForURL("**/caso/buholegal/");
 		await mobile.goBack();
-		await mobile.waitForSelector('[data-project="las-cholulas"]:visible');
+		await mobile.waitForSelector('[data-project="buholegal"]:visible');
 		const all = await mobile.locator(".all-cases").boundingBox();
 		assert(all.y + all.height < dock.y, "The dock covers the link to all cases");
 		await mobile.locator(".all-cases").tap();

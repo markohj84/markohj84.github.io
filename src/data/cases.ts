@@ -139,7 +139,7 @@ export const cases: Case[] = [
       ]
     },
     tools: ["Figma", "Adobe XD", "Photoshop", "Illustrator"],
-    img: "/assets/portfolio/banorte.webp",
+    img: "/assets/casos/app-promociones-banorte.png",
     link: "https://www.behance.net/gallery/207093355/Caso-de-Estudio-UXUI-App-Promociones-Banorte"
   },
   {
@@ -174,7 +174,7 @@ export const cases: Case[] = [
       ]
     },
     tools: ["Figma", "HTML5", "CSS3", "JavaScript", "Hotjar"],
-    img: "/assets/portfolio/buho.webp",
+    img: "/assets/casos/buholegal.png",
     link: "https://www.behance.net/gallery/191700785/Caso-de-Estudio-UXUI-Buholegal"
   },
   {
@@ -209,7 +209,7 @@ export const cases: Case[] = [
       ]
     },
     tools: ["Figma", "Design tokens", "Platzi patterns"],
-    img: "/assets/portfolio/sistema-diseno-buholegal.webp",
+    img: "/assets/casos/sistema-diseno-buholegal.png",
     link: "https://www.behance.net/gallery/191701727/Sistema-de-Diseno-Buholegal"
   },
   {
@@ -244,7 +244,7 @@ export const cases: Case[] = [
       ]
     },
     tools: ["Adobe XD", "Photoshop", "Illustrator"],
-    img: "/assets/portfolio/mi-seleccion-banorte.webp",
+    img: "/assets/casos/mi-seleccion-banorte.jpg",
     link: "https://www.behance.net/gallery/191172639/App-Mi-Seleccion-Banorte"
   },
   {
@@ -279,7 +279,7 @@ export const cases: Case[] = [
       ]
     },
     tools: ["HTML5", "CSS3", "JavaScript", "Photoshop"],
-    img: "/assets/portfolio/landing-promociones-banorte.webp",
+    img: "/assets/casos/landing-promociones-banorte.jpg",
     link: "https://www.behance.net/gallery/61893973/Landing-Page-Promociones-Banorte"
   },
   {
@@ -314,7 +314,7 @@ export const cases: Case[] = [
       ]
     },
     tools: ["Figma", "HTML5", "CSS3", "WordPress"],
-    img: "/assets/portfolio/propiedades-puebla.webp",
+    img: "/assets/casos/propiedades-puebla.png",
     link: "https://www.behance.net/gallery/196545877/Web-Development-Propiedades-Puebla"
   },
   {

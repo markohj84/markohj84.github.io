@@ -178,6 +178,18 @@
 	.social a:hover {
 		color: var(--jade);
 	}
+	.social .visit-studio {
+		color: var(--jade);
+		justify-content: center;
+		white-space: nowrap;
+		padding: 0 1.15em;
+		border: 1px solid var(--jade);
+		border-radius: 6px;
+		font: var(--action-font);
+	}
+	.visit-studio:is(:hover, :focus-visible) {
+		background: var(--pale);
+	}
 	#inbox:focus-visible {
 		outline: 2px solid var(--jade);
 		outline-offset: 5px;
@@ -262,13 +274,20 @@
 		& {
 			max-width: 540px;
 		}
+		.social {
+			flex-wrap: wrap;
+			gap: 8px 14px;
+		}
+		.visit-studio {
+			width: 100%;
+		}
 		.artboard {
 			display: flex;
 			flex-direction: column;
 			justify-content: center;
 			align-items: stretch;
-			gap: 12px;
-			padding: var(--section-start) 0 30px;
+			gap: 9px;
+			padding: 32px 0 16px;
 			min-height: 0;
 		}
 		.word {
@@ -326,7 +345,7 @@
 			width: 100%;
 		}
 		.bottom {
-			padding: 16px 0 0;
+			padding: 12px 0 0;
 			gap: 11px;
 		}
 	}

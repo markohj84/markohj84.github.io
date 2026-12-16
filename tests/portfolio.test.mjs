@@ -14,20 +14,17 @@ test("five navigation targets and all case pages", () => {
 	assert(cases.length >= 9);
 	assert.equal(html.match(/class="all-cases"[^>]*href="([^"]+)"/)?.[1], firstCase);
 	assert(!html.includes('href="/casos/"'));
-	const groups = html.split('class="project-group"').slice(1);
-	assert.equal(groups.length, Math.ceil(cases.length / 3));
-	const projects = groups.map((group) =>
-		[...group.matchAll(/data-project="[^"]+" href="\/caso\/([^/]+)\/"/g)].map((match) => match[1]),
-	);
-	assert.deepEqual(projects[0], ["app-promociones-banorte", "buholegal", "ciudad-bienestar"]);
-	assert(projects.every((items, i) => items.length === Math.min(3, cases.length - i * 3)));
-	assert.deepEqual(projects.flat().sort(), cases.slice().sort());
+	const slides = [...html.matchAll(/<a [^>]*data-project="[^"]+"[^>]*href="\/caso\/([^/]+)\/"/g)];
+	assert.deepEqual(slides.filter(([tag]) => tag.includes("data-active")).map(([, slug]) => slug), ["app-promociones-banorte"]);
+	const projects = slides.map(([, slug]) => slug);
+	assert.deepEqual(projects.slice(0, 3), ["app-promociones-banorte", "buholegal", "ciudad-bienestar"]);
+	assert.deepEqual(projects.sort(), cases.slice().sort());
 	assert(!html.includes('id="galeria"'));
 	const legacy = readFileSync("dist/casos/index.html", "utf8");
 	assert(legacy.includes("url=" + firstCase));
 	assert(!legacy.includes("case-index"));
 });
-test("the original stack sits between experience and contact", () => {
+test("the stack includes AI and automation between experience and contact", () => {
 	const start = html.indexOf('id="stack"');
 	const end = html.indexOf('id="contacto"');
 	assert(html.indexOf('id="experiencia"') < start && start < end);
@@ -36,6 +33,7 @@ test("the original stack sits between experience and contact", () => {
 		["Figma", "Adobe XD", "Photoshop", "Illustrator", "Maze · Hotjar"],
 		["HTML5", "CSS3", "JavaScript", "Bootstrap", "WordPress"],
 		["Git · GitLab", "Sourcetree", "Jira", "Slack", "Design Thinking"],
+		["ChatGPT · Gemini", "Claude API · Claude Code", "Antigravity · Stitch", "n8n · Make", "WhatsApp Cloud API"],
 	]);
 });
 test("internal links and media exist", () => {
@@ -53,6 +51,7 @@ test("internal links and media exist", () => {
 	}
 });
 test("CV and primary contact options", () => {
+	assert.match(html.slice(html.indexOf('id="contacto"')), /class="visit-studio" href="https:\/\/3dev\.mx\/"/);
 	assert.equal(readFileSync("public/uploads/CV_Marco_Hernandez.pdf").subarray(0, 5).toString(), "%PDF-");
 	for (const link of [
 		"/uploads/CV_Marco_Hernandez.pdf",
