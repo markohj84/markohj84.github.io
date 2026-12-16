@@ -26,10 +26,10 @@
 	pointer-events: none;
 	color: var(--jade);
 	background:
-		radial-gradient(ellipse at 62% 46%, color-mix(in srgb, currentColor 5%, transparent), transparent 55%),
-		radial-gradient(circle, color-mix(in srgb, currentColor 13%, transparent) 0.8px, transparent 1px)
+		radial-gradient(ellipse at 62% 46%, color-mix(in srgb, currentColor 3%, transparent), transparent 55%),
+		radial-gradient(circle, color-mix(in srgb, currentColor 8%, transparent) 0.8px, transparent 1px)
 			0 0 / 24px 24px;
-	mask-image: radial-gradient(ellipse 35% 43% at 18% 51%, transparent 24%, black 100%);
+	mask-image: radial-gradient(ellipse 28% 39% at 21% 50%, rgb(0 0 0 / 8%) 30%, black 98%);
 }
 .portrait {
 	/* Keep the entire head inside the scene and fade below the folded arms. */
@@ -44,8 +44,8 @@
 	mask-size: 100% 100%;
 }
 .hero h1 {
-	font-size: min(9.65vw, 16.3svh);
-	letter-spacing: -0.071em;
+	font-size: min(9.25vw, 16svh, 186px);
+	letter-spacing: -0.064em;
 	font-weight: 700;
 	line-height: 0.94;
 	white-space: nowrap;
@@ -63,7 +63,7 @@
 .eyebrow,
 .services a,
 .number {
-	font: 400 clamp(15px, 1.38vw, 28px)/1.4 var(--mono);
+	font: 400 var(--label-size)/1.4 var(--mono);
 	color: var(--jade);
 }
 .discipline {
@@ -83,8 +83,8 @@
 	color: var(--soft);
 	max-width: min(21em, 44vw);
 	text-wrap: balance;
-	font-size: clamp(17px, 1.74vw, 36px);
-	line-height: 1.27;
+	font-size: clamp(18px, 1.59vw, 30px);
+	line-height: 1.42;
 	letter-spacing: -0.02em;
 }
 .actions,
@@ -126,17 +126,18 @@
 	text-underline-offset: 5px;
 }
 .services {
-	padding: 2.9vw var(--pad) var(--clear);
+	border-top: 1px solid var(--edge);
+	padding: var(--section-start) var(--pad) var(--section-end);
 	position: relative;
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
 }
 .services h2 {
-	font-size: 5.85vw;
+	font-size: var(--section-title);
 	letter-spacing: -0.058em;
 	line-height: 1.04;
-	margin: 0.12em 0 0.25em;
+	margin: 0.24em 0 0.34em;
 }
 em {
 	font-style: normal;
@@ -145,7 +146,8 @@ em {
 .services-grid {
 	display: grid;
 	align-items: center;
-	grid-template-columns: 54% 46%;
+	grid-template-columns: 52% 44%;
+	justify-content: space-between;
 }
 .services ol {
 	list-style: none;
@@ -154,42 +156,37 @@ em {
 }
 .services li {
 	display: flex;
-	gap: 2.9vw;
-	padding: 1.65vw 0 1.8vw;
+	gap: clamp(22px, 2.3vw, 46px);
+	padding: clamp(22px, 2vw, 44px) 0;
 }
 .services li + li {
 	border-top: 1px solid var(--edge);
 }
 .services .number {
-	font-size: 1.85vw;
+	font-size: clamp(16px, 1.5vw, 26px);
 	margin-top: 0.22em;
 }
 .services h3 {
-	font-size: 2.88vw;
+	font-size: clamp(25px, 2.44vw, 48px);
 	line-height: 1.14;
 	letter-spacing: -0.055em;
 }
 .services p {
-	font-size: clamp(15px, 1.35vw, 28px);
-	line-height: 1.35;
-	margin: 0.42em 0 0.65em;
+	font-size: var(--body-size);
+	color: var(--soft);
+	line-height: 1.48;
+	max-width: 32em;
+	margin: 0.5em 0 0.72em;
 	letter-spacing: -0.02em;
 }
-.services-grid picture {
-	margin-top: -4.2vw;
-	pointer-events: none;
+.services-grid .service-layers {
+	max-width: 650px;
+	justify-self: center;
 }
-.services img {
-	width: 100%;
-	height: auto;
-	display: block;
-	clip-path: polygon(0 15%, 28% 15%, 40% 0, 100% 0, 100% 100%, 0 100%);
-	mask-image: radial-gradient(ellipse 62% 61%, black 71%, transparent 98%);
-}
-[data-theme="light"] .services img {
-	border-radius: 8px;
-	clip-path: inset(10% 1% 0 2% round 8px);
-	mask: none;
+@media (min-width: 1101px) {
+	.services-grid .service-layers {
+		margin-top: max(-4vw, -64px);
+	}
 }
 .services .next-section {
 	position: absolute;
@@ -266,12 +263,11 @@ em {
 		padding: 0.94em 1em;
 	}
 	.services {
-		padding: 20px var(--pad) var(--clear);
+		padding: var(--section-start) var(--pad) var(--section-end);
 	}
 	.services h2 {
-		font-size: clamp(40px, 11.3vw, 66px);
-		line-height: 0.94;
-		margin: 7px 0;
+		line-height: 1.02;
+		margin: 14px 0 20px;
 	}
 	.services h2 em {
 		display: block;
@@ -279,35 +275,28 @@ em {
 	.services-grid {
 		display: flex;
 		flex-direction: column-reverse;
+		gap: 12px;
 	}
-	.services-grid picture {
-		margin: 0 auto 5px;
-		width: min(100%, 414px);
-	}
-	.services img,
-	[data-theme="light"] .services img {
-		clip-path: none;
-		aspect-ratio: 810/527;
+	.services-grid .service-layers {
+		width: min(85%, 360px);
 	}
 	.services li {
-		gap: 6.4vw;
-		padding: 10px 0;
+		gap: clamp(16px, 4.8vw, 29px);
+		padding: 25px 0;
+	}
+	.services li:last-child {
+		padding-bottom: 0;
 	}
 	.services h3 {
-		font-size: clamp(21px, 5.4vw, 30px);
+		font-size: clamp(22px, 5.95vw, 31px);
+		letter-spacing: -0.043em;
 	}
 	.services .number {
 		font-size: 15px;
-		margin: 0;
+		margin: 2px 0 0;
 	}
 	.services p {
-		font-size: clamp(14px, 3.69vw, 19px);
-		margin: 4px 0 7px;
-		line-height: 1.23;
-	}
-	.services a,
-	.eyebrow {
-		font-size: 13px;
+		margin: 9px 0 12px;
 	}
 	.services .next-section {
 		display: none;
@@ -318,16 +307,6 @@ em {
 }
 
 @media (min-width: 1101px) and (min-aspect-ratio: 17/10) {
-	.services {
-		padding-block: 2vw var(--clear);
-	}
-	.services li {
-		padding-block: 1.3vw;
-	}
-	.services-grid picture {
-		width: 95%;
-		justify-self: end;
-	}
 	.intro p {
 		margin-bottom: 1.6vw;
 	}

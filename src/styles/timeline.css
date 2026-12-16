@@ -1,10 +1,10 @@
 #experiencia {
 	overflow: clip;
-	padding-bottom: var(--clear);
+	padding-bottom: var(--section-end);
 	.career {
 		max-width: 1880px;
 		margin: auto;
-		padding: clamp(21px, 3.7vh, 68px) var(--pad) 12px;
+		padding: var(--section-start) var(--pad) 12px;
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
@@ -18,10 +18,10 @@
 		margin: 0;
 	}
 	h2 {
-		font-size: clamp(42px, min(4.6vw, 8svh), 92px);
+		font-size: var(--section-title);
 		line-height: 1.06;
 		font-weight: 650;
-		letter-spacing: -0.067em;
+		letter-spacing: -0.058em;
 	}
 	h2 span,
 	.inline,
@@ -75,17 +75,17 @@
 	}
 	h3 {
 		font-weight: 660;
-		font-size: clamp(55px, min(6.4vw, 10.4svh), 124px);
+		font-size: clamp(50px, min(5.3vw, 9.3svh), 104px);
 		letter-spacing: -0.069em;
 		line-height: 0.98;
-		margin: 0.22em 0 0.25em;
+		margin: 0.27em 0 0.32em;
 	}
 	h3 .dot {
 		color: var(--jade);
 	}
 	.desc {
-		font-size: clamp(17px, min(1.48vw, 2.65svh), 28px);
-		line-height: 1.44;
+		font-size: var(--body-size);
+		line-height: 1.52;
 		letter-spacing: -0.024em;
 		color: var(--soft);
 		max-width: 34em;
@@ -349,10 +349,14 @@
 		border-color: #aaa;
 		flex: none;
 	}
+	@media (min-width: 901px) {
+		.career {
+			padding-top: clamp(46px, 4vw, 84px);
+		}
+	}
 	@media (min-width: 901px) and (max-height: 770px) {
 		.career {
-			gap: 15px;
-			padding-top: 18px;
+			gap: 26px;
 			padding-bottom: 4px;
 			min-height: calc(100svh - 152px);
 		}
@@ -395,7 +399,7 @@
 			gap: 14px;
 		}
 		h2 {
-			font-size: clamp(35px, 8.9vw, 54px);
+			font-size: clamp(34px, 9.3vw, 54px);
 			line-height: 1.01;
 		}
 		h2 span {
@@ -418,8 +422,7 @@
 			grid-template-rows: auto auto auto;
 			gap: 22px;
 			min-height: 0;
-			padding-top: 24px;
-			padding-bottom: calc(94px + env(safe-area-inset-bottom));
+			padding-bottom: 8px;
 		}
 		.stage {
 			display: contents;
@@ -433,7 +436,7 @@
 		}
 		.photo {
 			height: auto;
-			aspect-ratio: 1.59;
+			aspect-ratio: 1.8;
 		}
 		.zoom {
 			width: 34px;
@@ -493,7 +496,7 @@
 			justify-content: space-between;
 			gap: 8px;
 			align-items: center;
-			margin-bottom: 12px;
+			margin-bottom: 8px;
 			color: var(--jade);
 		}
 		.arrows {
@@ -512,9 +515,9 @@
 			background: var(--jade);
 		}
 		h3 {
-			font-size: clamp(37px, 8.7vw, 65px);
+			font-size: clamp(33px, 8.65vw, 57px);
 			line-height: 1.03;
-			margin: 10px 0 11px;
+			margin: 10px 0 12px;
 			letter-spacing: -0.061em;
 		}
 		h3 br {
@@ -526,7 +529,7 @@
 			line-height: 1.43;
 		}
 		.inline {
-			margin-top: 11px;
+			margin-top: 12px;
 			font-size: 15px;
 		}
 	}
@@ -558,22 +561,20 @@
 	}
 	@media (min-width: 901px) and (min-height: 771px) {
 		.career {
-			gap: clamp(15px, 2.25vh, 42px);
-			padding-top: clamp(20px, 3.2vh, 62px);
+			gap: clamp(24px, 3.2svh, 48px);
 		}
 		.photo {
-			height: clamp(320px, min(33.1vw, 45svh), 666px);
+			height: clamp(290px, min(31vw, 41svh), 640px);
 		}
 	}
 	@media (max-width: 900px) {
 		.career {
 			width: 100%;
 			margin: 0 auto;
-			gap: clamp(14px, 2.2svh, 24px);
-			padding-bottom: 8px;
+			gap: clamp(20px, 2.65svh, 32px);
 		}
 		.mobileinfo {
-			font-size: clamp(11px, 3.15vw, 15px);
+			font-size: clamp(12px, 3.2vw, 16px);
 		}
 		.round {
 			width: 40px;
@@ -592,8 +593,8 @@
 			height: 35px;
 		}
 		.mobileinfo {
-			font-size: 10px;
-			gap: 2px;
+			font-size: 11px;
+			gap: 4px;
 		}
 		.mobileinfo .arrows {
 			gap: 4px;
@@ -602,11 +603,11 @@
 			font-size: 15px;
 		}
 		.role {
-			font-size: 11px;
+			font-size: 12px;
 		}
 	}
 	.career {
-		min-height: calc(100svh - var(--head) - var(--clear));
+		min-height: calc(100svh - var(--head) - var(--section-end));
 	}
 	@media (max-width: 900px) {
 		.career {

@@ -14,10 +14,10 @@ const icons = {
 const glyphs = Object.fromEntries(Object.entries(icons).map(([name, d]) => [name, new Path2D(d)]));
 // A signal traverses the diagram in 12 seconds, with another halfway behind it.
 const interval = 6;
-const elapsed = (arrival) => (time + 2 * interval - arrival) % interval;
+const elapsed = (arrival) => (time + 3 * interval - arrival) % interval;
 let width, height, unit, jade, bg;
 let nodes, paths;
-let time = 1.86;
+let time = 2.04;
 let visible = false;
 let frame = 0;
 let last = 0;
@@ -51,6 +51,11 @@ function connect(from, to, ...via) {
 	paths.push(route(from[2], to[2], [from, ...via, to]));
 }
 
+// The quieter outer routes carry signals around the text and back into the main flow.
+function branch(from, to, ...via) {
+	paths.push({ ...route(from[2], to[2], [from, ...via, to]), secondary: true });
+}
+
 function desktop() {
 	const heroTop = canvas.getBoundingClientRect().top;
 	const heading = document.querySelector("#headline").getBoundingClientRect();
@@ -75,8 +80,19 @@ function desktop() {
 	connect(spark, data, [spark[0], 0.57], [data[0], 0.57]);
 	connect(spark, [1.02, 0.745, 10.2], [0.662, spark[1]], [0.662, 0.59], [0.944, 0.59], [0.944, 0.745]);
 	connect(data, [1.02, 0.939, 12], [0.56, data[1]], [0.56, 0.836], [0.848, 0.836], [0.848, 0.939]);
+	branch(trigger, [0.39, -0.03, 3.2], [0.17, 0.032], [0.39, 0.032]);
+	branch([0.022, -0.03, 1.2], [0.022, 0.76, 5.9]);
+	branch([0.022, 0.76, 5.9], [-0.03, 0.83, 6.7], [0.022, 0.83]);
+	branch([-0.02, 0.512, 2.5], spark, [0.388, 0.512], [0.388, 0.479], [spark[0], 0.479]);
+	branch(split, [0.477, -0.02, 5.1], [0.437, 0.06], [0.477, 0.06]);
+	branch(code, spark, [0.602, 0.32], [spark[0], 0.32]);
+	branch([1.03, 0.075, 6.9], send, [send[0], 0.075]);
+	branch(send, [1.03, 0.468, 10.4], [send[0], 0.468]);
+	branch(send, [0.944, 0.745, 12.6], [0.939, 0.39], [0.978, 0.39], [0.978, 0.745]);
+	branch(data, [0.405, 1.02, 10.7], [0.405, data[1]]);
 	if (lowerGap > 50 * unit) {
 		const done = stage("check", 0.228, bottom, 10.2);
+		branch([0.022, 0.76, 5.9], done, [0.022, bottom]);
 		const elbow = Math.max(0.77, bottom - 0.075);
 		connect(data, done, [data[0], elbow], [0.359, elbow], [0.359, bottom]);
 		connect(done, [-0.02, 0.946, 12], [0.105, bottom], [0.105, 0.946]);
@@ -97,6 +113,14 @@ function mobile() {
 	connect(code, [1.05, 0.24, 7.6], [0.965, code[1]], [0.965, 0.24]);
 	connect(split, spark, [0.5, split[1]], [0.5, spark[1]]);
 	connect(spark, send, [spark[0], 0.529], [send[0], 0.529]);
+	branch(trigger, [-0.045, 0.237, 3.8], [0.15, 0.173], [0.026, 0.173], [0.026, 0.237]);
+	branch([0.375, -0.03, 2.2], split, [0.375, 0.085], [split[0], 0.085]);
+	branch(split, [1.04, 0.175, 6.8], [split[0], 0.175]);
+	branch(code, [0.97, 0.426, 8.2], [code[0], 0.339], [0.97, 0.339]);
+	branch([0.97, 0.426, 8.2], send, [send[0], 0.426]);
+	branch([-0.04, 0.472, 5.8], spark);
+	branch(spark, [0.029, 0.906, 11.9], [spark[0], 0.504], [0.029, 0.504]);
+	branch(send, [1.04, 0.716, 10.9], [send[0], 0.716]);
 	connect(send, [-0.04, 0.906, 12], [send[0], 0.882], [0.56, 0.882], [0.56, 0.906]);
 }
 
@@ -107,6 +131,10 @@ function landscape() {
 	const send = stage("send", 0.944, 0.285, 8.7);
 	connect([-0.02, 0.052, 0], split, [0.532, 0.052], [0.532, split[1]]);
 	connect(split, send, [0.868, split[1]], [0.868, send[1]]);
+	branch([0.292, -0.02, 1.4], split, [0.292, 0.09]);
+	branch([0.02, -0.03, 0.8], [0.19, 0.931, 5.8], [0.02, 0.931]);
+	branch(send, [1.03, 0.813, 11.7], [0.944, 0.813]);
+	branch(spark, [0.53, 1.03, 8.6], [0.53, 0.5]);
 	connect(split, spark);
 	connect(send, [1.03, send[1], 9.6]);
 	connect(spark, [1.03, 0.66, 9.8], [0.749, spark[1]], [0.749, 0.66]);
@@ -139,34 +167,40 @@ function palette() {
 	draw();
 }
 
-function signal({ path, line, length, start, end }) {
+function signal({ path, line, length, start, end, secondary }) {
 	ctx.strokeStyle = jade;
-	ctx.globalAlpha = 0.28;
+	ctx.globalAlpha = secondary ? 0.115 : 0.19;
 	ctx.lineWidth = 1;
 	ctx.stroke(line);
-	// Two packets per cycle. The first branch lights both outgoing paths.
-	const t = elapsed(start) / (end - start);
-	if (t > 1) return;
-	const distance = length * t;
-	const head = path.getPointAtLength(distance);
-	const tail = path.getPointAtLength(Math.max(0, distance - 84 * unit));
-	const trail = ctx.createLinearGradient(tail.x, tail.y, head.x, head.y);
-	trail.addColorStop(0, "transparent");
-	trail.addColorStop(1, jade);
-	ctx.globalAlpha = 0.94;
-	ctx.strokeStyle = trail;
-	ctx.lineWidth = 2 * unit;
-	ctx.setLineDash([84 * unit, length + 1]);
-	ctx.lineDashOffset = 84 * unit - distance;
-	ctx.stroke(line);
-	ctx.setLineDash([]);
-	ctx.lineDashOffset = 0;
+
+	// Continue drawing the tail after the head has entered the next node.
+	const distance = length * elapsed(start) / (end - start);
+	const trail = Math.min(length * 0.82, (secondary ? 128 : 178) * unit);
+	const front = Math.min(length, distance);
+	const back = Math.max(0, distance - trail);
+	if (front <= back) return;
+	const head = path.getPointAtLength(front);
+	const tail = path.getPointAtLength(back);
+	const glow = 1 - Math.max(0, distance - length) / trail;
+	const gradient = ctx.createLinearGradient(tail.x, tail.y, head.x, head.y);
+	gradient.addColorStop(0, "transparent");
+	gradient.addColorStop(0.7, jade);
+	gradient.addColorStop(1, jade);
 	ctx.save();
-	ctx.shadowBlur = 10;
-	ctx.fillStyle = ctx.shadowColor = jade;
-	ctx.beginPath();
-	ctx.arc(head.x, head.y, 2.65 * unit, 0, 2 * Math.PI);
-	ctx.fill();
+	ctx.setLineDash([front - back, length + 1]);
+	ctx.lineDashOffset = -back;
+	ctx.strokeStyle = gradient;
+	ctx.lineWidth = (secondary ? 1.45 : 1.95) * Math.max(0.76, unit);
+	ctx.globalAlpha = (secondary ? 0.58 : 0.9) * glow;
+	ctx.shadowColor = jade;
+	ctx.shadowBlur = 7 * unit;
+	ctx.stroke(line);
+	if (distance < length) {
+		ctx.fillStyle = jade;
+		ctx.beginPath();
+		ctx.arc(head.x, head.y, (secondary ? 2.1 : 2.9) * Math.max(0.75, unit), 0, 2 * Math.PI);
+		ctx.fill();
+	}
 	ctx.restore();
 }
 
@@ -176,24 +210,24 @@ function node([icon, x, y, arrival]) {
 	const light = Math.exp(-delta * delta * 5);
 	ctx.save();
 	ctx.translate(x * width, y * height);
-	ctx.scale(unit, unit);
+	ctx.scale(unit * 0.89, unit * 0.89);
 	ctx.beginPath();
 	ctx.roundRect(-22, -22, 44, 44, 8);
 	ctx.fillStyle = bg;
 	ctx.globalAlpha = 1;
 	ctx.fill();
 	ctx.fillStyle = ctx.strokeStyle = jade;
-	ctx.globalAlpha = 0.05 + light * 0.12;
+	ctx.globalAlpha = 0.025 + light * 0.1;
 	ctx.fill();
 	ctx.lineWidth = 1.2;
-	ctx.globalAlpha = 0.32 + light * 0.59;
-	ctx.shadowBlur = light * 14;
+	ctx.globalAlpha = 0.22 + light * 0.46;
+	ctx.shadowBlur = light * 9;
 	ctx.shadowColor = jade;
 	ctx.stroke();
 	ctx.translate(-11, -11);
 	ctx.scale(22 / 24, 22 / 24);
 	ctx.lineWidth = 1.65;
-	ctx.globalAlpha = 0.62 + 0.38 * light;
+	ctx.globalAlpha = 0.46 + 0.46 * light;
 	ctx.stroke(glyphs[icon]);
 	ctx.restore();
 }
