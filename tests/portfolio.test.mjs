@@ -44,7 +44,15 @@ test("internal links and media exist", () => {
 		assert(!page.includes('id="theme"'), url + " theme switch");
 		const ids = [...page.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
 		assert.equal(ids.length, new Set(ids).size, url + " duplicate ids");
-		for (const [, link] of page.matchAll(/\s(?:href|src|srcset)="([/#][^"]*)"/g)) {
+		for (const [, attribute, value] of page.matchAll(/\s(href|src|srcset)="([/#][^"]*)"/g)) {
+			if (attribute === "srcset") {
+				for (const candidate of value.split(",")) {
+					const [pathname] = candidate.trim().split(/\s+/);
+					assert(existsSync("dist" + pathname), url + " " + pathname);
+				}
+				continue;
+			}
+			const link = value;
 			const [pathname, hash] = link.split("#");
 			if (pathname) assert(existsSync("dist" + pathname), url + " " + pathname);
 			if (hash) assert((pathname === "/" ? html : page).includes('id="' + hash + '"'), link);

@@ -69,16 +69,18 @@
 	mask-composite: intersect;
 }
 .portrait {
-	/* Keep the entire head inside the scene and fade below the folded arms. */
-	width: min(141cqw, 88cqh);
-	mask-image: linear-gradient(black 76%, rgb(0 0 0 / 35%) 87%, transparent 94%);
+	width: min(96cqw, 75cqh, 768px);
+	/* Blend the studio backdrop into the animated hero. */
+	mask-image:
+		linear-gradient(transparent, black 4%, black 83%, transparent 100%),
+		linear-gradient(90deg, transparent, black 14%, black 86%, transparent),
+		radial-gradient(ellipse 67% 76% at 50% 71%, black 82%, transparent);
+	mask-composite: intersect;
 }
 .portrait img {
 	display: block;
 	width: 100%;
 	height: auto;
-	mask-image: url("/assets/portfolio/marco-mask.svg");
-	mask-size: 100% 100%;
 }
 .hero h1 {
 	font-size: min(8.85vw, 15svh, 176px);
@@ -329,7 +331,7 @@ em {
 			var(--fade);
 	}
 	.portrait {
-		width: min(151cqw, 96cqh);
+		width: min(58vw, 78cqh);
 	}
 	.hero h1 {
 		grid-area: 1 / 1;
@@ -433,7 +435,7 @@ em {
 		height: auto;
 	}
 	.portrait {
-		width: min(141cqw, 88cqh);
+		width: min(34vw, 75cqh);
 	}
 	.hero h1 {
 		font-size: min(10vw, 12svh);
