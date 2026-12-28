@@ -4,8 +4,18 @@
       <feMorphology operator="erode" radius="3"/>
       <feGaussianBlur stdDeviation="2.5"/>
     </filter>
-  </defs>
-  <path fill="white" filter="url(#feather)" d="
+    <filter id="soft-feather" x="-10%" y="-10%" width="120%" height="120%">
+      <feMorphology operator="erode" radius="3.5"/>
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <linearGradient id="blend-upper-edge" x2="0" y2="1">
+      <stop offset="45%" stop-color="white"/>
+      <stop offset="64%" stop-color="black"/>
+    </linearGradient>
+    <mask id="upper-edge" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="787">
+      <rect width="640" height="787" fill="url(#blend-upper-edge)"/>
+    </mask>
+    <path id="silhouette" fill="white" d="
     M 140 798
     C 139 774 143 753 149 730
     C 152 715 151 703 151 691
@@ -41,4 +51,9 @@
     C 570 711 538 708 502 707
     C 506 738 505 756 518 783
     L 522 798 Z"/>
+  </defs>
+  <use href="#silhouette" filter="url(#feather)"/>
+  <g mask="url(#upper-edge)">
+    <use href="#silhouette" filter="url(#soft-feather)" opacity=".55"/>
+  </g>
 </svg>
