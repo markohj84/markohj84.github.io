@@ -73,8 +73,8 @@
 	/* Blend the studio backdrop into the animated hero. */
 	mask-image:
 		linear-gradient(transparent, black 4%, black 83%, transparent 100%),
-		linear-gradient(90deg, transparent, black 14%, black 86%, transparent),
-		radial-gradient(ellipse 67% 76% at 50% 71%, black 82%, transparent);
+		linear-gradient(90deg, transparent, black 18%, black 82%, transparent),
+		radial-gradient(ellipse 60% 74% at 50% 66%, black 76%, transparent);
 	mask-composite: intersect;
 }
 .portrait img {
