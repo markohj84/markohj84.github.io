@@ -83,7 +83,7 @@ const server = http.createServer((req, res) => {
 		const checkPortrait = async (page) => {
 			const photo = page.locator(".portrait img");
 			assert.equal(await photo.count(), 1);
-			assert.match(await photo.evaluate((img) => img.currentSrc), /\/assets\/portfolio\/marco-retrato-\d+\.webp$/);
+			assert.match(await photo.evaluate((img) => img.currentSrc), /\/assets\/portfolio\/marco-brazos-cruzados-\d+\.webp$/);
 			assert(await photo.isVisible() && await photo.evaluate((img) => img.naturalWidth > 0));
 			assert.equal(await page.locator(".portrait :is(button, canvas)").count(), 0);
 		};

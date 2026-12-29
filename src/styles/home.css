@@ -72,8 +72,8 @@
 	width: min(96cqw, 75cqh, 768px);
 	/* Blend the studio backdrop into the animated hero. */
 	mask-image:
-		linear-gradient(transparent, black 4%, black 83%, transparent 100%),
-		url("/assets/portfolio/marco-retrato-mask.svg?v=2");
+		linear-gradient(transparent, black 4%, black 89%, transparent 100%),
+		url("/assets/portfolio/marco-brazos-cruzados-mask.svg");
 	mask-size: 100% 100%;
 	mask-composite: intersect;
 }
