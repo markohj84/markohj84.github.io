@@ -69,6 +69,8 @@
 	mask-composite: intersect;
 }
 .portrait {
+	position: relative;
+	isolation: isolate;
 	width: min(96cqw, 75cqh, 768px);
 	/* Blend the studio backdrop into the animated hero. */
 	mask-image:
@@ -76,6 +78,15 @@
 		url("/assets/portfolio/marco-firefly-mask.svg");
 	mask-size: 100% 100%;
 	mask-composite: intersect;
+}
+.portrait::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background: rgb(108 139 180 / 7.5%);
+	mix-blend-mode: screen;
+	mask: url("/assets/portfolio/marco-traje-mask.svg") center / 100% 100% no-repeat;
 }
 .portrait img {
 	display: block;

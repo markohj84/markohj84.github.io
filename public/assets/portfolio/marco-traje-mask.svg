@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 787" preserveAspectRatio="none">
+  <defs>
+    <filter id="soft-edge">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+  </defs>
+  <g fill="white" filter="url(#soft-edge)">
+    <path d="M 17 383 L 221 330 Q 247 354 255 384
+      C 281 430 307 496 331 576
+      C 294 581 252 550 216 540
+      C 184 530 175 563 193 592
+      C 143 605 118 631 119 669
+      C 124 718 160 741 198 740
+      C 247 733 300 708 351 691
+      C 377 709 424 728 462 737
+      L 454 815 H 38 Z"/>
+    <path d="M 375 367 L 602 405 L 634 686 L 529 751
+      C 487 733 443 728 415 710
+      C 423 683 422 636 402 605
+      C 398 531 393 450 375 367 Z"/>
+  </g>
+</svg>
