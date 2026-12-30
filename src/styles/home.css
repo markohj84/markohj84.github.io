@@ -73,7 +73,7 @@
 	/* Blend the studio backdrop into the animated hero. */
 	mask-image:
 		linear-gradient(transparent, black 4%, black 89%, transparent 100%),
-		url("/assets/portfolio/marco-brazos-cruzados-mask.svg?v=2");
+		url("/assets/portfolio/marco-firefly-mask.svg");
 	mask-size: 100% 100%;
 	mask-composite: intersect;
 }
