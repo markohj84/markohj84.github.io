@@ -26,6 +26,7 @@ const server = http.createServer((req, res) => {
 			js: "text/javascript",
 			css: "text/css",
 			webp: "image/webp",
+			avif: "image/avif",
 			woff2: "font/woff2",
 			pdf: "application/pdf",
 			svg: "image/svg+xml",
@@ -83,7 +84,7 @@ const server = http.createServer((req, res) => {
 		const checkPortrait = async (page) => {
 			const photo = page.locator(".portrait img");
 			assert.equal(await photo.count(), 1);
-			assert.match(await photo.evaluate((img) => img.currentSrc), /\/assets\/portfolio\/marco-firefly-retina-\d+\.webp$/);
+			assert.match(await photo.evaluate((img) => img.currentSrc), /\/assets\/portfolio\/marco-firefly-retina-\d+\.avif$/);
 			assert(await photo.isVisible() && await photo.evaluate((img) => img.naturalWidth > 0));
 			assert.equal(await page.locator(".portrait :is(button, canvas)").count(), 0);
 		};

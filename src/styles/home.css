@@ -69,6 +69,7 @@
 	mask-composite: intersect;
 }
 .portrait {
+	display: block;
 	position: relative;
 	isolation: isolate;
 	width: min(96cqw, 75cqh, 768px);

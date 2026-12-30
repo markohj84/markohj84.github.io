@@ -9,6 +9,9 @@ import Timeline from "../components/Timeline.astro";
 import Contact from "../components/Contact.astro";
 import "../styles/home.css";
 const portraitWidths = [384, 640, 960, 1280];
+const portraitSizes = "(orientation: landscape) and (max-height: 540px) 34vw, (max-width: 760px) min(58vw, 33svh), min(47vw, 70svh, 768px)";
+const portraitSourceSet = (format: "avif" | "webp") =>
+	portraitWidths.map((width) => `/assets/portfolio/marco-firefly-retina-${width}.${format} ${width}w`).join(", ");
 const services = [
 	{
 		category: "design",
@@ -77,17 +80,18 @@ const stack = [
 	<section id="top" class="hero screen" aria-labelledby="headline">
 		<canvas id="workflow" aria-hidden="true"></canvas>
 		<div class="scene">
-			<div class="portrait">
+			<picture class="portrait">
+				<source type="image/avif" srcset={portraitSourceSet("avif")} sizes={portraitSizes} />
 				<img
 					src="/assets/portfolio/marco-firefly-retina-640.webp"
-					srcset={portraitWidths.map((width) => `/assets/portfolio/marco-firefly-retina-${width}.webp ${width}w`).join(", ")}
-					sizes="(orientation: landscape) and (max-height: 540px) 34vw, (max-width: 760px) min(58vw, 33svh), min(47vw, 70svh, 768px)"
+					srcset={portraitSourceSet("webp")}
+					sizes={portraitSizes}
 					alt="Marco Hernández"
 					width="640"
 					height="787"
 					fetchpriority="high"
 				/>
-			</div>
+			</picture>
 		</div>
 		<h1 id="headline">
 			<span class="design"><T es="Diseño" en="Design" /></span>
