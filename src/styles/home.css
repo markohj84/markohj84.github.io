@@ -140,15 +140,6 @@
 	height: 52px;
 	object-fit: contain;
 }
-.hero-badges .hero-claude {
-	gap: 6px;
-	padding: 9px 11px;
-	border: 1px solid var(--edge);
-	border-radius: 8px;
-	color: var(--soft);
-	font: 400 12px/1.2 var(--mono);
-}
-.hero-claude span { color: var(--jade); }
 .actions,
 .actions a,
 .services a {
