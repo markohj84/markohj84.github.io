@@ -374,6 +374,14 @@ em {
 	.intro {
 		grid-column: 1 / -1;
 	}
+	.hero-badges {
+		gap: 10px;
+		margin-top: 14px;
+	}
+	.hero-badges img {
+		width: clamp(64px, 18vw, 76px);
+		height: clamp(64px, 18vw, 76px);
+	}
 	.intro p {
 		max-width: 24em;
 		font-size: clamp(14px, 4.1vw, 21px);
