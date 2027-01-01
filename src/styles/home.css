@@ -143,6 +143,9 @@
 	height: 52px;
 	object-fit: contain;
 }
+.hero-badges a:first-child img {
+	clip-path: circle(47%);
+}
 .hero-badges .badge-claude {
 	overflow: hidden;
 	border-radius: 50%;
@@ -152,6 +155,24 @@
 	height: 100%;
 	object-fit: cover;
 	transform: scale(1.08);
+}
+.hero-badges .badge-google {
+	border: 1px solid color-mix(in srgb, var(--jade) 45%, var(--edge));
+	border-radius: 50%;
+	background: color-mix(in srgb, var(--panel) 94%, transparent);
+	text-align: center;
+}
+.badge-google span {
+	display: grid;
+	gap: 3px;
+}
+.badge-google b {
+	color: var(--jade);
+	font: 500 clamp(8px, 0.7vw, 10px)/1 var(--mono);
+}
+.badge-google small {
+	color: var(--fg);
+	font: 500 clamp(8px, 0.7vw, 10px)/1.12 var(--space);
 }
 .actions,
 .actions a,
