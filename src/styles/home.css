@@ -133,12 +133,25 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
+	width: 52px;
+	height: 52px;
+	flex: none;
 }
 .hero-badges img {
 	display: block;
 	width: 52px;
 	height: 52px;
 	object-fit: contain;
+}
+.hero-badges .badge-claude {
+	overflow: hidden;
+	border-radius: 50%;
+}
+.hero-badges .badge-claude img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transform: scale(1.08);
 }
 .actions,
 .actions a,
@@ -381,6 +394,14 @@ em {
 	.hero-badges img {
 		width: clamp(64px, 18vw, 76px);
 		height: clamp(64px, 18vw, 76px);
+	}
+	.hero-badges a {
+		width: clamp(64px, 18vw, 76px);
+		height: clamp(64px, 18vw, 76px);
+	}
+	.hero-badges .badge-claude img {
+		width: 100%;
+		height: 100%;
 	}
 	.intro p {
 		max-width: 24em;
